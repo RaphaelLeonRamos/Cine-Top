@@ -1,0 +1,119 @@
+@page "/eventos/{Id:int}"
+@page "/filmes/{Id:int}"
+@inject CineTopApiClient ApiClient
+@inject AuthOverlayState AuthOverlay
+@inject UserSessionState Session
+@inject NavigationManager Navigation
+
+<PageTitle>Detalhes do Filme</PageTitle>
+
+@if (isLoading)
+{
+    <div class="event-detail-shell">
+        <div class="status-box">Carregando detalhes do filme...</div>
+    </div>
+}
+else if (eventItem is null)
+{
+    <div class="event-detail-shell">
+        <div class="status-box status-box--error">Filme não encontrado.</div>
+        <button class="ghost-button" @onclick='() => Navigation.NavigateTo("/filmes")'>Voltar para filmes</button>
+    </div>
+}
+else
+{
+    <div class="event-detail-shell">
+        <section class="event-detail-hero">
+            @if (!string.IsNullOrWhiteSpace(eventItem.ImagemUrl))
+            {
+                <img class="event-detail-hero__image" src="@eventItem.ImagemUrl" alt="@eventItem.Nome" />
+            }
+
+            <div class="event-detail-hero__overlay"></div>
+
+            <div class="event-detail-hero__content">
+                <span class="pill">@eventItem.Genero</span>
+                <h1>@eventItem.Nome</h1>
+                <p>Direção: @eventItem.Diretor</p>
+                <div class="event-detail-hero__meta">
+                    <span>@eventItem.Sala, @eventItem.Cidade</span>
+                    <span>@eventItem.DataSessao.ToString("dd/MM/yyyy 'às' HH:mm")</span>
+                </div>
+            </div>
+        </section>
+
+        <div class="event-detail-grid">
+            <section class="event-detail-panel">
+                <span class="eyebrow">Sobre o filme</span>
+                <h2>Uma página feita para orientar a decisão de compra</h2>
+                <p>@GetDescription(eventItem)</p>
+
+                <div class="event-detail-info">
+                    <article>
+                        <strong>Sala</strong>
+                        <span>@eventItem.Sala</span>
+                    </article>
+                    <article>
+                        <strong>Cidade</strong>
+                        <span>@eventItem.Cidade</span>
+                    </article>
+                    <article>
+                        <strong>Duração</strong>
+                        <span>@eventItem.DuracaoMinutos min</span>
+                    </article>
+                    <article>
+                        <strong>Classificação</strong>
+                        <span>@eventItem.Classificacao</span>
+                    </article>
+                </div>
+            </section>
+
+            <aside class="event-detail-panel event-detail-panel--buy">
+                <span class="eyebrow">Ingressos</span>
+                <h2>Escolha seus assentos e siga para o checkout</h2>
+                <div class="event-detail-price">R$ @eventItem.PrecoPadrao.ToString("0.00")</div>
+                <p>Veja os assentos disponíveis, monte o carrinho e confirme a reserva na sua conta.</p>
+
+                <button class="secondary-button" type="button" @onclick="GoToSeats">Comprar agora</button>
+                <button class="ghost-button" type="button" @onclick='() => Navigation.NavigateTo("/filmes")'>Voltar para o catálogo</button>
+            </aside>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public int Id { get; set; }
+
+    private FilmeViewModel? eventItem;
+    private bool isLoading = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            eventItem = await ApiClient.GetFilmeByIdAsync(Id);
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private void GoToSeats()
+    {
+        if (Session.CurrentUser is null)
+        {
+            AuthOverlay.OpenLogin();
+            return;
+        }
+
+        Navigation.NavigateTo($"/filmes/{Id}/assentos");
+    }
+
+    private static string GetDescription(FilmeViewModel item)
+    {
+        return string.IsNullOrWhiteSpace(item.Sinopse)
+            ? $"Prepare-se para {item.Nome}: um filme de {item.Genero.ToLowerInvariant()} com atmosfera forte, informações claras e fluxo de compra mais direto para o público."
+            : item.Sinopse;
+    }
+}

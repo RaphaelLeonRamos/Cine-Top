@@ -1,0 +1,267 @@
+@page "/admin/vendas"
+@inject CineTopApiClient ApiClient
+@inject UserSessionState Session
+@inject NavigationManager Navigation
+
+<PageTitle>Relatório de vendas</PageTitle>
+
+@if (!Session.IsAdmin || string.IsNullOrWhiteSpace(Session.AdminToken))
+{
+    <div class="sales-shell">
+        <div class="status-box status-box--error">
+            Acesso restrito. Entre como administrador para visualizar as vendas.
+        </div>
+        <button class="ghost-button" @onclick='() => Navigation.NavigateTo("/")'>Voltar para o início</button>
+    </div>
+}
+else
+{
+    <div class="sales-shell">
+        <section class="sales-hero">
+            <div>
+                <span class="eyebrow">Relatório CineTop</span>
+                <h1>Resumo de ingressos e vendas</h1>
+                <p>Acompanhe cada compra com cliente, filme, sessão, pagamento, assentos e valor pago.</p>
+
+                <div class="sales-hero-tabs" aria-label="Navegação do painel administrativo">
+                    <button class="sales-hero-tab" type="button" @onclick='() => Navigation.NavigateTo("/admin")'>
+                        Controle de ingressos
+                    </button>
+                    <button class="sales-hero-tab sales-hero-tab--active" type="button">
+                        Relatório de vendas
+                    </button>
+                </div>
+            </div>
+
+            <div class="sales-hero__actions">
+                <button class="ghost-button" type="button" @onclick='() => Navigation.NavigateTo("/admin")'>Voltar ao painel</button>
+                <button class="secondary-button" type="button" @onclick="LoadAdminSales" disabled="@salesLoading">Atualizar vendas</button>
+            </div>
+        </section>
+
+        <section class="sales-stats">
+            <article class="sales-stat-card">
+                <span>Compras</span>
+                <strong>@adminSales.Count</strong>
+            </article>
+            <article class="sales-stat-card">
+                <span>Ingressos vendidos</span>
+                <strong>@TotalIngressosVendidos</strong>
+            </article>
+            <article class="sales-stat-card sales-stat-card--accent">
+                <span>Faturamento</span>
+                <strong>R$ @TotalFaturado.ToString("0.00")</strong>
+            </article>
+        </section>
+
+        <section class="sales-insights-grid">
+            <article class="sales-panel sales-panel--compact">
+                <div class="sales-panel__head">
+                    <div>
+                        <span class="sales-panel__pill">Últimas compras</span>
+                        <h2>Movimento recente</h2>
+                        <p>As compras mais novas aparecem primeiro para facilitar a conferência.</p>
+                    </div>
+                </div>
+
+                @if (salesLoading)
+                {
+                    <div class="status-box">Carregando últimas compras...</div>
+                }
+                else if (UltimasCompras.Count == 0)
+                {
+                    <div class="status-box">Nenhuma compra recente encontrada.</div>
+                }
+                else
+                {
+                    <div class="latest-sales-list">
+                        @foreach (var sale in UltimasCompras)
+                        {
+                            <div class="latest-sale-card">
+                                <div>
+                                    <strong>@sale.ClienteNome</strong>
+                                    <span>@sale.FilmeNome</span>
+                                    <span>@sale.DataCompra.ToString("dd/MM/yyyy 'às' HH:mm")</span>
+                                </div>
+                                <div class="latest-sale-card__value">
+                                    <strong>R$ @sale.ValorPago.ToString("0.00")</strong>
+                                    <span>@sale.Quantidade ingresso(s)</span>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+            </article>
+
+            <article class="sales-panel sales-panel--compact">
+                <div class="sales-panel__head">
+                    <div>
+                        <span class="sales-panel__pill">Filmes mais vendidos</span>
+                        <h2>Ranking de procura</h2>
+                        <p>Veja quais filmes puxaram mais ingressos no período carregado.</p>
+                    </div>
+                </div>
+
+                @if (salesLoading)
+                {
+                    <div class="status-box">Carregando ranking de filmes...</div>
+                }
+                else if (FilmesMaisVendidos.Count == 0)
+                {
+                    <div class="status-box">Nenhum filme vendido ainda.</div>
+                }
+                else
+                {
+                    <div class="top-movies-list">
+                        @foreach (var item in FilmesMaisVendidos)
+                        {
+                            <div class="top-movie-row">
+                                <div>
+                                    <strong>@item.FilmeNome</strong>
+                                    <span>@item.Compras compra(s)</span>
+                                </div>
+                                <div class="top-movie-row__metrics">
+                                    <strong>@item.Ingressos ingresso(s)</strong>
+                                    <span>R$ @item.Total.ToString("0.00")</span>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+            </article>
+        </section>
+
+        <section class="sales-panel">
+            <div class="sales-panel__head">
+                <div>
+                    <span class="sales-panel__pill">Vendas</span>
+                    <h2>Compras realizadas</h2>
+                    <p>Relatório administrativo das compras finalizadas no sistema.</p>
+                </div>
+            </div>
+
+            @if (salesLoading)
+            {
+                <div class="status-box">Carregando resumo de vendas...</div>
+            }
+            else if (adminSales.Count == 0)
+            {
+                <div class="status-box">Nenhuma compra registrada ainda.</div>
+            }
+            else
+            {
+                <div class="sales-table-wrap">
+                    <table class="sales-table">
+                        <thead>
+                            <tr>
+                                <th>Cliente</th>
+                                <th>Filme</th>
+                                <th>Sessão</th>
+                                <th>Compra feita em</th>
+                                <th>Pagamento</th>
+                                <th>Valor</th>
+                                <th>Status</th>
+                                <th>Pedido</th>
+                                <th>Assentos</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var sale in adminSales)
+                            {
+                                <tr>
+                                    <td>
+                                        <strong>@sale.ClienteNome</strong>
+                                        <span>@sale.ClienteEmail</span>
+                                        <span>CPF @sale.ClienteCpf</span>
+                                    </td>
+                                    <td>
+                                        <strong>@sale.FilmeNome</strong>
+                                        @if (!string.IsNullOrWhiteSpace(sale.CupomUtilizado))
+                                        {
+                                            <span>Cupom @sale.CupomUtilizado</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        <strong>@sale.DataSessao.ToString("dd/MM/yyyy 'às' HH:mm")</strong>
+                                        <span>@sale.Sala, @sale.Cidade</span>
+                                    </td>
+                                    <td>@sale.DataCompra.ToString("dd/MM/yyyy 'às' HH:mm")</td>
+                                    <td>@sale.FormaPagamento</td>
+                                    <td>
+                                        <strong>R$ @sale.ValorPago.ToString("0.00")</strong>
+                                        <span>@sale.Quantidade ingresso(s)</span>
+                                    </td>
+                                    <td>
+                                        <span class="pill">@sale.StatusPagamento</span>
+                                        <span class="pill pill--muted">@sale.StatusIngresso</span>
+                                    </td>
+                                    <td>@sale.CodigoPedido</td>
+                                    <td>@(string.IsNullOrWhiteSpace(sale.Assentos) ? "Não informado" : sale.Assentos)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
+    </div>
+}
+
+@code {
+    private readonly List<AdminSaleViewModel> adminSales = new();
+    private bool salesLoading;
+
+    private int TotalIngressosVendidos => adminSales.Sum(sale => sale.Quantidade);
+
+    private decimal TotalFaturado => adminSales.Sum(sale => sale.ValorPago);
+
+    private IReadOnlyList<AdminSaleViewModel> UltimasCompras => adminSales
+        .OrderByDescending(sale => sale.DataCompra)
+        .Take(5)
+        .ToList();
+
+    private IReadOnlyList<TopMovieReportItem> FilmesMaisVendidos => adminSales
+        .GroupBy(sale => sale.FilmeNome)
+        .Select(group => new TopMovieReportItem
+        {
+            FilmeNome = group.Key,
+            Ingressos = group.Sum(sale => sale.Quantidade),
+            Compras = group.Count(),
+            Total = group.Sum(sale => sale.ValorPago)
+        })
+        .OrderByDescending(item => item.Ingressos)
+        .ThenByDescending(item => item.Total)
+        .Take(5)
+        .ToList();
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadAdminSales();
+    }
+
+    private async Task LoadAdminSales()
+    {
+        if (string.IsNullOrWhiteSpace(Session.AdminToken))
+            return;
+
+        salesLoading = true;
+
+        try
+        {
+            adminSales.Clear();
+            adminSales.AddRange(await ApiClient.GetAdminSalesAsync(Session.AdminToken));
+        }
+        finally
+        {
+            salesLoading = false;
+        }
+    }
+
+    private sealed class TopMovieReportItem
+    {
+        public string FilmeNome { get; set; } = string.Empty;
+        public int Ingressos { get; set; }
+        public int Compras { get; set; }
+        public decimal Total { get; set; }
+    }
+}

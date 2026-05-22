@@ -1,0 +1,1427 @@
+@page "/admin"
+@inject CineTopApiClient ApiClient
+@inject UserSessionState Session
+@inject NavigationManager Navigation
+@using Microsoft.AspNetCore.Components.Forms
+@using System.IO
+
+<PageTitle>Área ADM</PageTitle>
+
+@if (!Session.IsAdmin || string.IsNullOrWhiteSpace(Session.AdminToken))
+{
+    <div class="admin-shell">
+        <div class="status-box status-box--error">
+            Acesso restrito. Entre como administrador para gerenciar os filmes CineTop.
+        </div>
+        <button class="ghost-button" @onclick='() => Navigation.NavigateTo("/")'>Voltar para o início</button>
+    </div>
+}
+else
+{
+    <div class="admin-shell">
+        <section class="admin-hero">
+            <div class="admin-hero__copy">
+                <span class="eyebrow">Painel CineTop</span>
+                <h1>Gerencie filmes, sessões e cupons da temporada</h1>
+                <p>Use esta área para publicar novos filmes e atualizar rapidamente a grade comercial do site.</p>
+
+                <div class="admin-hero__chips">
+                    <span>Filmes em destaque</span>
+                    <span>Cupons promocionais</span>
+                    <span>Atualização rápida</span>
+                </div>
+
+                <div class="admin-hero-tabs" aria-label="Navegação do painel administrativo">
+                    <button class="admin-hero-tab admin-hero-tab--active" type="button">
+                        Controle de ingressos
+                    </button>
+                    <button class="admin-hero-tab" type="button" @onclick='() => Navigation.NavigateTo("/admin/vendas")'>
+                        Relatório de vendas
+                    </button>
+                </div>
+            </div>
+
+            <div class="admin-hero__actions">
+                <div class="admin-hero__badge">
+                    <strong>@adminFilmes.Count</strong>
+                    <span>filmes ativos na vitrine</span>
+                </div>
+                <button class="ghost-button" @onclick="Logout">Sair do ADM</button>
+            </div>
+        </section>
+
+        <section class="admin-stats">
+            <article class="admin-stat-card">
+                <span>Filmes ativos</span>
+                <strong>@adminFilmes.Count</strong>
+            </article>
+            <article class="admin-stat-card">
+                <span>Operação</span>
+                <strong>Grade viva</strong>
+            </article>
+            <article class="admin-stat-card admin-stat-card--accent">
+                <span>Foco</span>
+                <strong>Venda com impacto visual</strong>
+            </article>
+        </section>
+
+        <div class="admin-grid">
+            <section class="admin-panel">
+                <div class="admin-panel__head">
+                    <span class="admin-panel__pill">Cadastro</span>
+                    <h2>Novo filme</h2>
+                    <p>Cadastre um filme com sessão, preço e imagem de destaque.</p>
+                </div>
+
+                <EditForm Model="@filmeModel" OnValidSubmit="HandleCreateFilme" FormName="admin-filme-form" class="admin-form">
+                    <DataAnnotationsValidator />
+                    <div class="admin-form__section">
+                        <div class="admin-form__section-head">
+                            <h3>Informações principais</h3>
+                            <p>Preencha o básico do filme antes de configurar sessão, gênero e capa.</p>
+                        </div>
+
+                        <div class="admin-form__grid">
+                            <div class="field">
+                                <label for="filmeNome">Nome do filme</label>
+                                <InputText id="filmeNome" class="field__input" @bind-Value="filmeModel.Nome" />
+                                <ValidationMessage For="() => filmeModel.Nome" />
+                            </div>
+                            <div class="field">
+                                <label for="filmeDiretor">Diretor</label>
+                                <InputText id="filmeDiretor" class="field__input" @bind-Value="filmeModel.Diretor" />
+                                <ValidationMessage For="() => filmeModel.Diretor" />
+                            </div>
+                        </div>
+
+                        <div class="admin-form__grid">
+                            <div class="field">
+                                <label for="filmeSala">Sala</label>
+                                <InputText id="filmeSala" class="field__input" @bind-Value="filmeModel.Sala" />
+                                <ValidationMessage For="() => filmeModel.Sala" />
+                            </div>
+                            <div class="field">
+                                <label>Cidade</label>
+                                <div class="genre-inline-card genre-inline-card--button-only">
+                                    <button class="ghost-button" type="button" @onclick='() => OpenCityModal(false)'>Gerenciar cidade</button>
+                                </div>
+                                <ValidationMessage For="() => filmeModel.Cidade" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="admin-form__section">
+                        <div class="admin-form__section-head">
+                            <h3>Sessão e disponibilidade</h3>
+                            <p>Deixe os dados comerciais mais próximos para ficar rápido de revisar.</p>
+                        </div>
+
+                        <div class="field">
+                            <label>Gênero</label>
+                            <div class="genre-inline-card genre-inline-card--button-only">
+                                <button class="ghost-button" type="button" @onclick='() => OpenGenreModal(false)'>Gerenciar gênero</button>
+                            </div>
+                            <ValidationMessage For="() => filmeModel.Genero" />
+                        </div>
+
+                        <div class="admin-form__grid admin-form__grid--quad">
+                            <div class="field">
+                                <label for="filmeCapacidade">Capacidade</label>
+                                <InputNumber id="filmeCapacidade" class="field__input" @bind-Value="filmeModel.CapacidadeTotal" />
+                                <ValidationMessage For="() => filmeModel.CapacidadeTotal" />
+                            </div>
+                            <div class="field">
+                                <label for="filmePreço">Preço</label>
+                                <InputNumber id="filmePreço" class="field__input" @bind-Value="filmeModel.PrecoPadrao" />
+                                <ValidationMessage For="() => filmeModel.PrecoPadrao" />
+                            </div>
+                        </div>
+
+                        <div class="admin-form__grid admin-form__grid--quad">
+                            <div class="field">
+                                <label for="filmeData">Data da sessão</label>
+                                <InputDate id="filmeData" class="field__input" @bind-Value="eventDateOnly" />
+                            </div>
+                            <div class="field">
+                                <label for="filmeHora">Horário</label>
+                                <InputText id="filmeHora" class="field__input" @bind-Value="eventTime" />
+                            </div>
+                        </div>
+
+                        <div class="admin-form__grid">
+                            <div class="field">
+                                <label for="filmeDuração">Duração (min)</label>
+                                <InputNumber id="filmeDuração" class="field__input" @bind-Value="filmeModel.DuracaoMinutos" />
+                                <ValidationMessage For="() => filmeModel.DuracaoMinutos" />
+                            </div>
+                            <div class="field">
+                                <label for="filmeClassificacao">Classificação</label>
+                                <InputText id="filmeClassificacao" class="field__input" @bind-Value="filmeModel.Classificacao" />
+                                <ValidationMessage For="() => filmeModel.Classificacao" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="admin-form__section">
+                        <div class="admin-form__section-head">
+                            <h3>Descrição visual</h3>
+                            <p>Feche o cadastro com a sinopse e a capa que vão aparecer no site.</p>
+                        </div>
+
+                        <div class="field">
+                            <label for="filmeSinopse">Sinopse</label>
+                            <InputTextArea id="filmeSinopse" class="field__input field__input--area" @bind-Value="filmeModel.Sinopse" />
+                            <ValidationMessage For="() => filmeModel.Sinopse" />
+                        </div>
+
+                        <div class="field">
+                            <label for="filmeImagemUpload">Imagem do filme</label>
+                            <div class="media-upload-card">
+                                <div>
+                                    <strong>@(string.IsNullOrWhiteSpace(createImageFileName) ? "Nenhum arquivo selecionado" : createImageFileName)</strong>
+                                    <span>Escolha a imagem do computador para usar no card e na tela de detalhes.</span>
+                                </div>
+                                <div class="media-upload-card__actions">
+                                    <label class="upload-button" for="filmeImagemUpload">Escolher imagem</label>
+                                    <InputFile id="filmeImagemUpload" class="upload-input" style="display:none;" hidden OnChange="HandleCreateImageSelected" accept="image/*" />
+                                </div>
+                            </div>
+                            <ValidationMessage For="() => filmeModel.ImagemUrl" />
+                        </div>
+
+                        @if (!string.IsNullOrWhiteSpace(filmeModel.ImagemUrl))
+                        {
+                            <div class="admin-image-preview">
+                                <img src="@filmeModel.ImagemUrl" alt="Preview do filme" />
+                                <div>
+                                    <strong>Preview da capa</strong>
+                                    <span>Confira como a imagem vai aparecer na vitrine do site.</span>
+                                </div>
+                            </div>
+                        }
+                    </div>
+
+                    <div class="admin-form__footer">
+                        <button class="secondary-button" type="submit" disabled="@isBusy">Publicar filme</button>
+                    </div>
+                </EditForm>
+            </section>
+
+            <section class="admin-panel admin-panel--soft">
+                <div class="admin-panel__head">
+                    <span class="admin-panel__pill">Promoção</span>
+                    <h2>Novo cupom</h2>
+                    <p>Cadastre códigos promocionais para campanhas e ações especiais.</p>
+                </div>
+
+                <EditForm Model="@couponModel" OnValidSubmit="HandleCreateCoupon" FormName="admin-coupon-form" class="admin-form">
+                    <DataAnnotationsValidator />
+                    <div class="admin-form__grid">
+                        <div class="field">
+                            <label for="cupomCodigo">Código</label>
+                            <InputText id="cupomCodigo" class="field__input" @bind-Value="couponModel.Codigo" />
+                            <ValidationMessage For="() => couponModel.Codigo" />
+                        </div>
+                        <div class="field">
+                            <label for="cupomDesconto">Desconto (%)</label>
+                            <InputNumber id="cupomDesconto" class="field__input" @bind-Value="couponModel.PorcentagemDesconto" />
+                            <ValidationMessage For="() => couponModel.PorcentagemDesconto" />
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label for="cupomMinimo">Valor mínimo</label>
+                        <InputNumber id="cupomMinimo" class="field__input" @bind-Value="couponModel.ValorMinimoRegra" />
+                        <ValidationMessage For="() => couponModel.ValorMinimoRegra" />
+                    </div>
+
+                    <div class="admin-note">
+                        <strong>Dica comercial</strong>
+                        <span>Use códigos curtos e claros para campanhas como `CINEMA10`, `COMBO15` ou `SESSAO20`.</span>
+                    </div>
+
+                    <button class="primary-button" type="submit" disabled="@isBusy">Criar cupom</button>
+                </EditForm>
+
+                <div class="admin-subsection">
+                    <div class="admin-subsection__head">
+                        <div>
+                            <h3>Cupons cadastrados</h3>
+                            <p>Edite percentuais, revise regras mínimas e remova cupons quando precisar.</p>
+                        </div>
+                        <button class="ghost-button" type="button" @onclick="LoadAdminCoupons" disabled="@isBusy">Atualizar</button>
+                    </div>
+
+                    @if (couponsLoading)
+                    {
+                        <div class="status-box">Carregando cupons cadastrados...</div>
+                    }
+                    else if (adminCoupons.Count == 0)
+                    {
+                        <div class="status-box">Nenhum cupom cadastrado ainda.</div>
+                    }
+                    else
+                    {
+                        <div class="admin-coupon-list">
+                            @foreach (var item in adminCoupons)
+                            {
+                                var isEditingCoupon = editingCoupon is not null && editingCoupon.Codigo == item.Codigo;
+
+                                <article class="admin-coupon-card">
+                                    @if (isEditingCoupon)
+                                    {
+                                        <EditForm Model="@editingCoupon" OnValidSubmit="HandleUpdateCoupon" FormName="@($"edit-coupon-{item.Codigo}")" class="admin-form">
+                                            <DataAnnotationsValidator />
+
+                                            <div class="field">
+                                                <label>Código</label>
+                                                <InputText class="field__input" @bind-Value="editingCoupon!.Codigo" disabled />
+                                            </div>
+                                            <div class="admin-form__grid">
+                                                <div class="field">
+                                                    <label>Desconto (%)</label>
+                                                    <InputNumber class="field__input" @bind-Value="editingCoupon!.PorcentagemDesconto" />
+                                                    <ValidationMessage For="() => editingCoupon!.PorcentagemDesconto" />
+                                                </div>
+                                                <div class="field">
+                                                    <label>Valor mínimo</label>
+                                                    <InputNumber class="field__input" @bind-Value="editingCoupon!.ValorMinimoRegra" />
+                                                    <ValidationMessage For="() => editingCoupon!.ValorMinimoRegra" />
+                                                </div>
+                                            </div>
+
+                                            <div class="admin-event-card__actions">
+                                                <button class="secondary-button" type="submit" disabled="@isBusy">Salvar</button>
+                                                <button class="ghost-button" type="button" @onclick="CancelCouponEdit">Cancelar</button>
+                                            </div>
+                                        </EditForm>
+                                    }
+                                    else
+                                    {
+                                        <div class="admin-coupon-card__meta">
+                                            <span class="pill">@item.Codigo</span>
+                                            <span class="pill pill--muted">@item.PorcentagemDesconto.ToString("0")% off</span>
+                                        </div>
+                                        <strong>@item.Codigo</strong>
+                                        <p>Desconto de <strong>@item.PorcentagemDesconto.ToString("0")%</strong> para compras a partir de <strong>R$ @item.ValorMinimoRegra.ToString("0.00")</strong>.</p>
+
+                                        <div class="admin-event-card__actions">
+                                            <button class="ghost-button" type="button" @onclick='() => StartCouponEdit(item)'>Editar</button>
+                                            <button class="danger-button" type="button" @onclick='() => HandleDeleteCoupon(item.Codigo)'>Excluir</button>
+                                        </div>
+                                    }
+                                </article>
+                            }
+                        </div>
+                    }
+                </div>
+            </section>
+        </div>
+
+        <section class="admin-panel admin-panel--list">
+            <div class="admin-list-header">
+                <div>
+                    <h2>Filmes cadastrados</h2>
+                    <p>Edite os destaques da temporada, ajuste preços e remova filmes quando necessário.</p>
+                </div>
+                <button class="ghost-button" @onclick="LoadAdminFilmes" disabled="@isBusy">Atualizar lista</button>
+            </div>
+
+            @if (eventsLoading)
+            {
+                <div class="status-box">Carregando filmes cadastrados...</div>
+            }
+            else if (adminFilmes.Count == 0)
+            {
+                <div class="status-box">Nenhum filme cadastrado ainda.</div>
+            }
+            else
+            {
+                <div class="admin-event-list">
+                    @foreach (var item in adminFilmes)
+                    {
+                        <article class="admin-event-card">
+                            @if (!string.IsNullOrWhiteSpace(item.ImagemUrl))
+                            {
+                                <img class="admin-event-card__image" src="@item.ImagemUrl" alt="@item.Nome" />
+                            }
+
+                            <div class="admin-event-card__body">
+                                <div class="admin-event-card__meta">
+                                    <span class="pill">@item.DataSessao.ToString("dd/MM/yyyy")</span>
+                                    <span class="pill pill--muted">@item.CapacidadeTotal lugares</span>
+                                </div>
+                                <h3>@item.Nome</h3>
+                                <p class="admin-event-card__copy">@item.Sala, @item.Cidade</p>
+                                <p class="admin-event-card__copy">@item.Diretor • @item.Genero</p>
+                                <p class="admin-event-card__copy">@item.DataSessao.ToString("dd/MM/yyyy 'às' HH:mm")</p>
+                                <p class="admin-event-card__copy">@item.DuracaoMinutos min • @item.Classificacao</p>
+                                <p class="admin-event-card__copy">R$ @item.PrecoPadrao.ToString("0.00")</p>
+
+                                <div class="admin-event-card__actions">
+                                    <button class="ghost-button" type="button" @onclick='() => StartEdit(item)'>Editar</button>
+                                    <button class="danger-button" type="button" @onclick='() => HandleDeleteFilme(item.Id)'>Excluir</button>
+                                </div>
+                            </div>
+                        </article>
+                    }
+                </div>
+            }
+        </section>
+
+        @if (editingFilme is not null)
+        {
+            <div class="admin-modal-backdrop" @onclick="CancelEdit">
+                <section class="admin-modal" @onclick:stopPropagation="true">
+                    <div class="admin-modal__head">
+                        <div>
+                            <span class="admin-panel__pill">Editar filme</span>
+                            <h2>@editingFilme.Nome</h2>
+                            <p>Atualize os dados sem cortar informações do card.</p>
+                        </div>
+                        <button class="admin-modal__close" type="button" @onclick="CancelEdit" aria-label="Fechar">x</button>
+                    </div>
+
+                    <EditForm Model="@editingFilme" OnValidSubmit="HandleUpdateFilme" FormName="@($"edit-filme-{editingFilme.Id}")" class="admin-form">
+                        <DataAnnotationsValidator />
+                        <div class="admin-form__grid">
+                            <div class="field">
+                                <label>Nome</label>
+                                <InputText class="field__input" @bind-Value="editingFilme.Nome" />
+                                <ValidationMessage For="() => editingFilme.Nome" />
+                            </div>
+                            <div class="field">
+                                <label>Diretor</label>
+                                <InputText class="field__input" @bind-Value="editingFilme.Diretor" />
+                                <ValidationMessage For="() => editingFilme.Diretor" />
+                            </div>
+                        </div>
+                        <div class="admin-form__grid">
+                            <div class="field">
+                                <label>Sala</label>
+                                <InputText class="field__input" @bind-Value="editingFilme.Sala" />
+                                <ValidationMessage For="() => editingFilme.Sala" />
+                            </div>
+                            <div class="field">
+                                <label>Cidade</label>
+                                <div class="genre-inline-card">
+                                    <strong>@(string.IsNullOrWhiteSpace(editingFilme.Cidade) ? "Nenhuma cidade selecionada" : editingFilme.Cidade)</strong>
+                                    <span>Abra a janela de cidade para selecionar uma opção salva ou cadastrar outra.</span>
+                                    <button class="ghost-button" type="button" @onclick='() => OpenCityModal(true)'>Adicionar cidade</button>
+                                </div>
+                                <ValidationMessage For="() => editingFilme.Cidade" />
+                            </div>
+                        </div>
+                        <div class="admin-form__grid admin-form__grid--triple">
+                            <div class="field">
+                                <label>Gênero</label>
+                                <div class="genre-inline-card">
+                                    <strong>@(string.IsNullOrWhiteSpace(editingFilme.Genero) ? "Nenhum gênero selecionado" : editingFilme.Genero)</strong>
+                                    <span>Abra a janela de gênero para selecionar uma opção salva ou cadastrar outra.</span>
+                                    <button class="ghost-button" type="button" @onclick='() => OpenGenreModal(true)'>Adicionar gênero musical</button>
+                                </div>
+                                <ValidationMessage For="() => editingFilme.Genero" />
+                            </div>
+                            <div class="field">
+                                <label>Capacidade</label>
+                                <InputNumber class="field__input" @bind-Value="editingFilme.CapacidadeTotal" />
+                                <ValidationMessage For="() => editingFilme.CapacidadeTotal" />
+                            </div>
+                            <div class="field">
+                                <label>Preço</label>
+                                <InputNumber class="field__input" @bind-Value="editingFilme.PrecoPadrao" />
+                                <ValidationMessage For="() => editingFilme.PrecoPadrao" />
+                            </div>
+                        </div>
+                        <div class="admin-form__grid">
+                            <div class="field">
+                                <label>Data</label>
+                                <InputDate class="field__input" @bind-Value="editDateOnly" />
+                            </div>
+                            <div class="field">
+                                <label>Horário</label>
+                                <InputText class="field__input" @bind-Value="editTime" />
+                            </div>
+                        </div>
+                        <div class="admin-form__grid admin-form__grid--triple">
+                            <div class="field">
+                                <label>Duração</label>
+                                <InputNumber class="field__input" @bind-Value="editingFilme.DuracaoMinutos" />
+                                <ValidationMessage For="() => editingFilme.DuracaoMinutos" />
+                            </div>
+                            <div class="field">
+                                <label>Classificação</label>
+                                <InputText class="field__input" @bind-Value="editingFilme.Classificacao" />
+                                <ValidationMessage For="() => editingFilme.Classificacao" />
+                            </div>
+                        </div>
+                        <div class="field">
+                            <label>Sinopse</label>
+                            <InputTextArea class="field__input" @bind-Value="editingFilme.Sinopse" />
+                            <ValidationMessage For="() => editingFilme.Sinopse" />
+                        </div>
+                        <div class="field">
+                            <label for="filmeImagemEditUpload">Imagem do filme</label>
+                            <label class="upload-button" for="filmeImagemEditUpload">Escolher imagem do computador</label>
+                            <InputFile id="filmeImagemEditUpload" class="upload-input" style="display:none;" hidden OnChange="HandleEditImageSelected" accept="image/*" />
+                            @if (!string.IsNullOrWhiteSpace(editImageFileName))
+                            {
+                                <span class="upload-caption">@editImageFileName</span>
+                            }
+                            <ValidationMessage For="() => editingFilme.ImagemUrl" />
+                        </div>
+
+                        @if (!string.IsNullOrWhiteSpace(editingFilme.ImagemUrl))
+                        {
+                            <div class="admin-image-preview">
+                                <img src="@editingFilme.ImagemUrl" alt="Preview do filme" />
+                                <div>
+                                    <strong>Preview da capa</strong>
+                                    <span>Confira como a imagem vai aparecer na vitrine do site.</span>
+                                </div>
+                            </div>
+                        }
+
+                        <div class="admin-modal__actions">
+                            <button class="secondary-button" type="submit" disabled="@isBusy">Salvar</button>
+                            <button class="ghost-button" type="button" @onclick="CancelEdit">Cancelar</button>
+                        </div>
+                    </EditForm>
+                </section>
+            </div>
+        }
+
+        @if (isGenreModalOpen)
+        {
+            <div class="admin-modal-backdrop" @onclick="CloseGenreModal">
+                <section class="admin-modal admin-modal--compact" @onclick:stopPropagation="true">
+                    <div class="admin-modal__head">
+                        <div>
+                            <span class="admin-panel__pill">Gênero musical</span>
+                            <h2>Selecionar ou cadastrar gênero</h2>
+                            <p>Escolha uma opção salva ou adicione um novo gênero para reutilizar depois.</p>
+                        </div>
+                        <button class="admin-modal__close" type="button" @onclick="CloseGenreModal" aria-label="Fechar">x</button>
+                    </div>
+
+                    <div class="genre-modal-section">
+                        <strong>Gêneros disponíveis</strong>
+                        <div class="catalog-list">
+                            @foreach (var genre in adminGenres)
+                            {
+                                <div class="catalog-row">
+                                    <button class="genre-pill @(IsGenreSelectedInModal(genre.Nome) ? "genre-pill--active" : null)"
+                                            type="button"
+                                            @onclick='() => SelectGenreFromModal(genre.Nome)'>
+                                        @genre.Nome
+                                    </button>
+                                    <div class="catalog-row__actions">
+                                        <button class="catalog-action" type="button" @onclick='() => StartGenreRename(genre.Nome)'>Editar</button>
+                                        <button class="catalog-action catalog-action--danger" type="button" @onclick='() => HandleDeleteGenreFromModal(genre.Nome)' disabled="@isBusy">Excluir</button>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="genre-modal-section">
+                        <strong>@(string.IsNullOrWhiteSpace(editingGenreName) ? "Cadastrar novo gênero" : $"Editar gênero: {editingGenreName}")</strong>
+                        <div class="genre-create">
+                            <input class="field__input" @bind="genreModalInput" @bind:event="oninput" placeholder="Ex.: Fantasia, Musical, Policial" />
+                            <button class="ghost-button" type="button" @onclick="HandleSaveGenreFromModal" disabled="@isBusy">@(string.IsNullOrWhiteSpace(editingGenreName) ? "Salvar gênero" : "Atualizar gênero")</button>
+                            @if (!string.IsNullOrWhiteSpace(editingGenreName))
+                            {
+                                <button class="catalog-action" type="button" @onclick="CancelGenreRename">Cancelar edição</button>
+                            }
+                        </div>
+                    </div>
+
+                    @if (!string.IsNullOrWhiteSpace(statusMessage))
+                    {
+                        <div class="status-box @(isError ? "status-box--error" : "status-box--success")">
+                            @statusMessage
+                        </div>
+                    }
+
+                    <div class="admin-modal__actions">
+                        <button class="secondary-button" type="button" @onclick="CloseGenreModal">Concluir</button>
+                    </div>
+                </section>
+            </div>
+        }
+
+        @if (isCityModalOpen)
+        {
+            <div class="admin-modal-backdrop" @onclick="CloseCityModal">
+                <section class="admin-modal admin-modal--compact" @onclick:stopPropagation="true">
+                    <div class="admin-modal__head">
+                        <div>
+                            <span class="admin-panel__pill">Cidade</span>
+                            <h2>Selecionar ou cadastrar cidade</h2>
+                            <p>Escolha uma cidade salva ou adicione uma nova para reutilizar depois.</p>
+                        </div>
+                        <button class="admin-modal__close" type="button" @onclick="CloseCityModal" aria-label="Fechar">x</button>
+                    </div>
+
+                    <div class="genre-modal-section">
+                        <strong>Cidades disponíveis</strong>
+                        <div class="catalog-list">
+                            @foreach (var city in adminCities)
+                            {
+                                <div class="catalog-row">
+                                    <button class="genre-pill @(IsCitySelectedInModal(city.Nome) ? "genre-pill--active" : null)"
+                                            type="button"
+                                            @onclick='() => SelectCityFromModal(city.Nome)'>
+                                        @city.Nome
+                                    </button>
+                                    <div class="catalog-row__actions">
+                                        <button class="catalog-action" type="button" @onclick='() => StartCityRename(city.Nome)'>Editar</button>
+                                        <button class="catalog-action catalog-action--danger" type="button" @onclick='() => HandleDeleteCityFromModal(city.Nome)' disabled="@isBusy">Excluir</button>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="genre-modal-section">
+                        <strong>@(string.IsNullOrWhiteSpace(editingCityName) ? "Cadastrar nova cidade" : $"Editar cidade: {editingCityName}")</strong>
+                        <div class="genre-create">
+                            <input class="field__input" @bind="cityModalInput" @bind:event="oninput" placeholder="Ex.: Curitiba, Recife, Porto Alegre" />
+                            <button class="ghost-button" type="button" @onclick="HandleSaveCityFromModal" disabled="@isBusy">@(string.IsNullOrWhiteSpace(editingCityName) ? "Salvar cidade" : "Atualizar cidade")</button>
+                            @if (!string.IsNullOrWhiteSpace(editingCityName))
+                            {
+                                <button class="catalog-action" type="button" @onclick="CancelCityRename">Cancelar edição</button>
+                            }
+                        </div>
+                    </div>
+
+                    @if (!string.IsNullOrWhiteSpace(statusMessage))
+                    {
+                        <div class="status-box @(isError ? "status-box--error" : "status-box--success")">
+                            @statusMessage
+                        </div>
+                    }
+
+                    <div class="admin-modal__actions">
+                        <button class="secondary-button" type="button" @onclick="CloseCityModal">Concluir</button>
+                    </div>
+                </section>
+            </div>
+        }
+
+        @if (!string.IsNullOrWhiteSpace(statusMessage))
+        {
+            <div class="status-box @(isError ? "status-box--error" : "status-box--success")">
+                @statusMessage
+            </div>
+        }
+    </div>
+}
+
+@code {
+    private readonly AdminFilmeInputModel filmeModel = new();
+    private readonly AdminCouponInputModel couponModel = new();
+    private readonly List<FilmeViewModel> adminFilmes = new();
+    private readonly List<CouponViewModel> adminCoupons = new();
+    private readonly List<GenreViewModel> adminGenres = new();
+    private readonly List<CityViewModel> adminCities = new();
+    private bool isBusy;
+    private bool isError;
+    private bool eventsLoading;
+    private bool couponsLoading;
+    private bool isGenreModalOpen;
+    private bool genreModalTargetsEdit;
+    private bool isCityModalOpen;
+    private bool cityModalTargetsEdit;
+    private string statusMessage = string.Empty;
+    private string createImageFileName = string.Empty;
+    private string editImageFileName = string.Empty;
+    private string genreModalInput = string.Empty;
+    private string cityModalInput = string.Empty;
+    private string? editingGenreName;
+    private string? editingCityName;
+    private DateTime eventDateOnly = DateTime.Today.AddDays(15);
+    private string eventTime = "20:00";
+    private AdminFilmeEditModel? editingFilme;
+    private AdminCouponEditModel? editingCoupon;
+    private DateTime editDateOnly = DateTime.Today;
+    private string editTime = "20:00";
+
+    protected override async Task OnInitializedAsync()
+    {
+        eventDateOnly = filmeModel.DataSessao.Date;
+        eventTime = filmeModel.DataSessao.ToString("HH:mm");
+        await LoadAdminFilmes();
+        await LoadAdminCoupons();
+        await LoadAdminGenres();
+        await LoadAdminCities();
+    }
+
+    private async Task HandleCreateFilme()
+    {
+        statusMessage = string.Empty;
+        isError = false;
+        isBusy = true;
+
+        try
+        {
+            var schedule = BuildEventDateTime();
+            var result = await ApiClient.CreateFilmeAsync(new FilmeCreateRequest
+            {
+                Nome = filmeModel.Nome,
+                Sala = filmeModel.Sala,
+                Cidade = filmeModel.Cidade,
+                Diretor = filmeModel.Diretor,
+                Genero = filmeModel.Genero,
+                CapacidadeTotal = filmeModel.CapacidadeTotal,
+                DataSessao = schedule,
+                PrecoPadrao = filmeModel.PrecoPadrao,
+                DuracaoMinutos = filmeModel.DuracaoMinutos,
+                Classificacao = filmeModel.Classificacao,
+                Sinopse = filmeModel.Sinopse,
+                ImagemUrl = filmeModel.ImagemUrl
+            }, Session.AdminToken!);
+
+            isError = !result.Success;
+            statusMessage = result.Message;
+
+            if (result.Success)
+            {
+                filmeModel.Nome = string.Empty;
+                filmeModel.Sala = string.Empty;
+                filmeModel.Cidade = string.Empty;
+                filmeModel.Diretor = string.Empty;
+                filmeModel.Genero = string.Empty;
+                filmeModel.CapacidadeTotal = 1000;
+                filmeModel.PrecoPadrao = 99.90m;
+                filmeModel.DuracaoMinutos = 120;
+                filmeModel.Classificacao = "14 anos";
+                filmeModel.Sinopse = string.Empty;
+                filmeModel.ImagemUrl = string.Empty;
+                createImageFileName = string.Empty;
+                eventDateOnly = DateTime.Today.AddDays(15);
+                eventTime = "20:00";
+                await LoadAdminFilmes();
+            }
+        }
+        catch
+        {
+            isError = true;
+            statusMessage = "Não foi possível publicar o filme agora.";
+        }
+        finally
+        {
+            isBusy = false;
+        }
+    }
+
+    private async Task HandleCreateCoupon()
+    {
+        statusMessage = string.Empty;
+        isError = false;
+        isBusy = true;
+
+        try
+        {
+            var result = await ApiClient.CreateCouponAsync(new CouponCreateRequest
+            {
+                Codigo = couponModel.Codigo,
+                PorcentagemDesconto = couponModel.PorcentagemDesconto,
+                ValorMinimoRegra = couponModel.ValorMinimoRegra
+            }, Session.AdminToken!);
+
+            isError = !result.Success;
+            statusMessage = result.Message;
+
+            if (result.Success)
+            {
+                couponModel.Codigo = string.Empty;
+                couponModel.PorcentagemDesconto = 10;
+                couponModel.ValorMinimoRegra = 50;
+                await LoadAdminCoupons();
+            }
+        }
+        catch
+        {
+            isError = true;
+            statusMessage = "Não foi possível criar o cupom agora.";
+        }
+        finally
+        {
+            isBusy = false;
+        }
+    }
+
+    private DateTime BuildEventDateTime()
+    {
+        if (TimeOnly.TryParse(eventTime, out var parsedTime))
+            return eventDateOnly.Date.Add(parsedTime.ToTimeSpan());
+
+        return eventDateOnly.Date.AddHours(20);
+    }
+
+    private async Task LoadAdminFilmes()
+    {
+        if (string.IsNullOrWhiteSpace(Session.AdminToken))
+            return;
+
+        eventsLoading = true;
+
+        try
+        {
+            adminFilmes.Clear();
+            adminFilmes.AddRange(await ApiClient.GetAdminFilmesAsync(Session.AdminToken));
+        }
+        finally
+        {
+            eventsLoading = false;
+        }
+    }
+
+    private async Task LoadAdminCoupons()
+    {
+        if (string.IsNullOrWhiteSpace(Session.AdminToken))
+            return;
+
+        couponsLoading = true;
+
+        try
+        {
+            adminCoupons.Clear();
+            adminCoupons.AddRange(await ApiClient.GetAdminCouponsAsync(Session.AdminToken));
+        }
+        finally
+        {
+            couponsLoading = false;
+        }
+    }
+
+    private async Task LoadAdminGenres()
+    {
+        if (string.IsNullOrWhiteSpace(Session.AdminToken))
+            return;
+
+        adminGenres.Clear();
+        adminGenres.AddRange(await ApiClient.GetAdminGenresAsync(Session.AdminToken));
+    }
+
+    private async Task LoadAdminCities()
+    {
+        if (string.IsNullOrWhiteSpace(Session.AdminToken))
+            return;
+
+        adminCities.Clear();
+        adminCities.AddRange(await ApiClient.GetAdminCitiesAsync(Session.AdminToken));
+    }
+
+    private void StartEdit(FilmeViewModel item)
+    {
+        editingFilme = new AdminFilmeEditModel
+        {
+            Id = item.Id,
+            Nome = item.Nome,
+            Sala = item.Sala,
+            Cidade = item.Cidade,
+            Diretor = item.Diretor,
+            Genero = item.Genero,
+            CapacidadeTotal = item.CapacidadeTotal,
+            DataSessao = item.DataSessao,
+            PrecoPadrao = item.PrecoPadrao,
+            DuracaoMinutos = item.DuracaoMinutos,
+            Classificacao = item.Classificacao,
+            Sinopse = item.Sinopse,
+            ImagemUrl = item.ImagemUrl ?? string.Empty
+        };
+        editDateOnly = item.DataSessao.Date;
+        editTime = item.DataSessao.ToString("HH:mm");
+        editImageFileName = string.Empty;
+    }
+
+    private void CancelEdit()
+    {
+        editingFilme = null;
+        editImageFileName = string.Empty;
+    }
+
+    private void StartCouponEdit(CouponViewModel item)
+    {
+        editingCoupon = new AdminCouponEditModel
+        {
+            Codigo = item.Codigo,
+            PorcentagemDesconto = item.PorcentagemDesconto,
+            ValorMinimoRegra = item.ValorMinimoRegra
+        };
+    }
+
+    private void CancelCouponEdit()
+    {
+        editingCoupon = null;
+    }
+
+    private async Task HandleUpdateFilme()
+    {
+        if (editingFilme is null || string.IsNullOrWhiteSpace(Session.AdminToken))
+            return;
+
+        statusMessage = string.Empty;
+        isError = false;
+        isBusy = true;
+
+        try
+        {
+            var result = await ApiClient.UpdateFilmeAsync(editingFilme.Id, new AdminFilmeUpdateRequest
+            {
+                Nome = editingFilme.Nome,
+                Sala = editingFilme.Sala,
+                Cidade = editingFilme.Cidade,
+                Diretor = editingFilme.Diretor,
+                Genero = editingFilme.Genero,
+                CapacidadeTotal = editingFilme.CapacidadeTotal,
+                DataSessao = BuildEditEventDateTime(),
+                PrecoPadrao = editingFilme.PrecoPadrao,
+                DuracaoMinutos = editingFilme.DuracaoMinutos,
+                Classificacao = editingFilme.Classificacao,
+                Sinopse = editingFilme.Sinopse,
+                ImagemUrl = editingFilme.ImagemUrl
+            }, Session.AdminToken);
+
+            isError = !result.Success;
+            statusMessage = result.Message;
+
+            if (result.Success)
+            {
+                editingFilme = null;
+                editImageFileName = string.Empty;
+                await LoadAdminFilmes();
+            }
+        }
+        catch
+        {
+            isError = true;
+            statusMessage = "Não foi possível atualizar o filme agora.";
+        }
+        finally
+        {
+            isBusy = false;
+        }
+    }
+
+    private async Task HandleDeleteFilme(int id)
+    {
+        if (string.IsNullOrWhiteSpace(Session.AdminToken))
+            return;
+
+        statusMessage = string.Empty;
+        isError = false;
+        isBusy = true;
+
+        try
+        {
+            var result = await ApiClient.DeleteFilmeAsync(id, Session.AdminToken);
+            isError = !result.Success;
+            statusMessage = result.Message;
+
+            if (result.Success)
+            {
+                if (editingFilme?.Id == id)
+                    editingFilme = null;
+
+                await LoadAdminFilmes();
+            }
+        }
+        catch
+        {
+            isError = true;
+            statusMessage = "Não foi possível remover o filme agora.";
+        }
+        finally
+        {
+            isBusy = false;
+        }
+    }
+
+    private async Task HandleUpdateCoupon()
+    {
+        if (editingCoupon is null || string.IsNullOrWhiteSpace(Session.AdminToken))
+            return;
+
+        statusMessage = string.Empty;
+        isError = false;
+        isBusy = true;
+
+        try
+        {
+            var result = await ApiClient.UpdateCouponAsync(editingCoupon.Codigo, new CouponCreateRequest
+            {
+                Codigo = editingCoupon.Codigo,
+                PorcentagemDesconto = editingCoupon.PorcentagemDesconto,
+                ValorMinimoRegra = editingCoupon.ValorMinimoRegra
+            }, Session.AdminToken);
+
+            isError = !result.Success;
+            statusMessage = result.Message;
+
+            if (result.Success)
+            {
+                editingCoupon = null;
+                await LoadAdminCoupons();
+            }
+        }
+        catch
+        {
+            isError = true;
+            statusMessage = "Não foi possível atualizar o cupom agora.";
+        }
+        finally
+        {
+            isBusy = false;
+        }
+    }
+
+    private async Task HandleDeleteCoupon(string codigo)
+    {
+        if (string.IsNullOrWhiteSpace(Session.AdminToken))
+            return;
+
+        statusMessage = string.Empty;
+        isError = false;
+        isBusy = true;
+
+        try
+        {
+            var result = await ApiClient.DeleteCouponAsync(codigo, Session.AdminToken);
+            isError = !result.Success;
+            statusMessage = result.Message;
+
+            if (result.Success)
+            {
+                if (editingCoupon?.Codigo == codigo)
+                    editingCoupon = null;
+
+                await LoadAdminCoupons();
+            }
+        }
+        catch
+        {
+            isError = true;
+            statusMessage = "Não foi possível remover o cupom agora.";
+        }
+        finally
+        {
+            isBusy = false;
+        }
+    }
+
+    private void OpenGenreModal(bool targetsEditModel)
+    {
+        genreModalTargetsEdit = targetsEditModel;
+        editingGenreName = null;
+        genreModalInput = string.Empty;
+        isGenreModalOpen = true;
+    }
+
+    private void CloseGenreModal()
+    {
+        isGenreModalOpen = false;
+        editingGenreName = null;
+        genreModalInput = string.Empty;
+    }
+
+    private bool IsGenreSelectedInModal(string genreName)
+    {
+        var currentGenre = genreModalTargetsEdit ? editingFilme?.Genero : filmeModel.Genero;
+        return string.Equals(currentGenre, genreName, StringComparison.OrdinalIgnoreCase);
+    }
+
+    private void SelectGenreFromModal(string genreName)
+    {
+        if (genreModalTargetsEdit)
+        {
+            if (editingFilme is null)
+                return;
+
+            editingFilme.Genero = genreName;
+            return;
+        }
+
+        filmeModel.Genero = genreName;
+    }
+
+    private void StartGenreRename(string genreName)
+    {
+        editingGenreName = genreName;
+        genreModalInput = genreName;
+    }
+
+    private void CancelGenreRename()
+    {
+        editingGenreName = null;
+        genreModalInput = string.Empty;
+    }
+
+    private async Task HandleSaveGenreFromModal()
+    {
+        if (string.IsNullOrWhiteSpace(Session.AdminToken))
+            return;
+
+        var normalizedName = genreModalInput?.Trim() ?? string.Empty;
+        if (string.IsNullOrWhiteSpace(normalizedName))
+        {
+            isError = true;
+            statusMessage = "Informe o nome do gênero antes de adicionar.";
+            return;
+        }
+
+        statusMessage = string.Empty;
+        isError = false;
+        isBusy = true;
+
+        try
+        {
+            ApiResult result;
+            var originalName = editingGenreName;
+
+            if (string.IsNullOrWhiteSpace(originalName))
+            {
+                result = await ApiClient.CreateGenreAsync(new GenreCreateRequest
+                {
+                    Nome = normalizedName
+                }, Session.AdminToken);
+            }
+            else
+            {
+                result = await ApiClient.UpdateGenreAsync(originalName, new GenreCreateRequest
+                {
+                    Nome = normalizedName
+                }, Session.AdminToken);
+            }
+
+            isError = !result.Success;
+            statusMessage = result.Message;
+
+            if (!result.Success)
+                return;
+
+            await LoadAdminGenres();
+            UpdateSelectedGenreAfterRename(originalName, normalizedName);
+            SelectGenreFromModal(normalizedName);
+            editingGenreName = null;
+            genreModalInput = string.Empty;
+        }
+        catch
+        {
+            isError = true;
+            statusMessage = string.IsNullOrWhiteSpace(editingGenreName)
+                ? "Não foi possível cadastrar o gênero agora."
+                : "Não foi possível atualizar o gênero agora.";
+        }
+        finally
+        {
+            isBusy = false;
+        }
+    }
+
+    private async Task HandleDeleteGenreFromModal(string genreName)
+    {
+        if (string.IsNullOrWhiteSpace(Session.AdminToken))
+            return;
+
+        statusMessage = string.Empty;
+        isError = false;
+        isBusy = true;
+
+        try
+        {
+            var result = await ApiClient.DeleteGenreAsync(genreName, Session.AdminToken);
+            isError = !result.Success;
+            statusMessage = result.Message;
+
+            if (!result.Success)
+                return;
+
+            await LoadAdminGenres();
+            ClearSelectedGenreIfMatches(genreName);
+
+            if (string.Equals(editingGenreName, genreName, StringComparison.OrdinalIgnoreCase))
+                CancelGenreRename();
+        }
+        catch
+        {
+            isError = true;
+            statusMessage = "Não foi possível remover o gênero agora.";
+        }
+        finally
+        {
+            isBusy = false;
+        }
+    }
+
+    private void OpenCityModal(bool targetsEditModel)
+    {
+        cityModalTargetsEdit = targetsEditModel;
+        editingCityName = null;
+        cityModalInput = string.Empty;
+        isCityModalOpen = true;
+    }
+
+    private void CloseCityModal()
+    {
+        isCityModalOpen = false;
+        editingCityName = null;
+        cityModalInput = string.Empty;
+    }
+
+    private bool IsCitySelectedInModal(string cityName)
+    {
+        var currentCity = cityModalTargetsEdit ? editingFilme?.Cidade : filmeModel.Cidade;
+        return string.Equals(currentCity, cityName, StringComparison.OrdinalIgnoreCase);
+    }
+
+    private void SelectCityFromModal(string cityName)
+    {
+        if (cityModalTargetsEdit)
+        {
+            if (editingFilme is null)
+                return;
+
+            editingFilme.Cidade = cityName;
+            return;
+        }
+
+        filmeModel.Cidade = cityName;
+    }
+
+    private void StartCityRename(string cityName)
+    {
+        editingCityName = cityName;
+        cityModalInput = cityName;
+    }
+
+    private void CancelCityRename()
+    {
+        editingCityName = null;
+        cityModalInput = string.Empty;
+    }
+
+    private async Task HandleSaveCityFromModal()
+    {
+        if (string.IsNullOrWhiteSpace(Session.AdminToken))
+            return;
+
+        var normalizedName = cityModalInput?.Trim() ?? string.Empty;
+        if (string.IsNullOrWhiteSpace(normalizedName))
+        {
+            isError = true;
+            statusMessage = "Informe o nome da cidade antes de adicionar.";
+            return;
+        }
+
+        statusMessage = string.Empty;
+        isError = false;
+        isBusy = true;
+
+        try
+        {
+            ApiResult result;
+            var originalName = editingCityName;
+
+            if (string.IsNullOrWhiteSpace(originalName))
+            {
+                result = await ApiClient.CreateCityAsync(new CityCreateRequest
+                {
+                    Nome = normalizedName
+                }, Session.AdminToken);
+            }
+            else
+            {
+                result = await ApiClient.UpdateCityAsync(originalName, new CityCreateRequest
+                {
+                    Nome = normalizedName
+                }, Session.AdminToken);
+            }
+
+            isError = !result.Success;
+            statusMessage = result.Message;
+
+            if (!result.Success)
+                return;
+
+            await LoadAdminCities();
+            UpdateSelectedCityAfterRename(originalName, normalizedName);
+            SelectCityFromModal(normalizedName);
+            editingCityName = null;
+            cityModalInput = string.Empty;
+        }
+        catch
+        {
+            isError = true;
+            statusMessage = string.IsNullOrWhiteSpace(editingCityName)
+                ? "Não foi possível cadastrar a cidade agora."
+                : "Não foi possível atualizar a cidade agora.";
+        }
+        finally
+        {
+            isBusy = false;
+        }
+    }
+
+    private async Task HandleDeleteCityFromModal(string cityName)
+    {
+        if (string.IsNullOrWhiteSpace(Session.AdminToken))
+            return;
+
+        statusMessage = string.Empty;
+        isError = false;
+        isBusy = true;
+
+        try
+        {
+            var result = await ApiClient.DeleteCityAsync(cityName, Session.AdminToken);
+            isError = !result.Success;
+            statusMessage = result.Message;
+
+            if (!result.Success)
+                return;
+
+            await LoadAdminCities();
+            ClearSelectedCityIfMatches(cityName);
+
+            if (string.Equals(editingCityName, cityName, StringComparison.OrdinalIgnoreCase))
+                CancelCityRename();
+        }
+        catch
+        {
+            isError = true;
+            statusMessage = "Não foi possível remover a cidade agora.";
+        }
+        finally
+        {
+            isBusy = false;
+        }
+    }
+
+    private void UpdateSelectedGenreAfterRename(string? oldName, string newName)
+    {
+        if (string.IsNullOrWhiteSpace(oldName))
+            return;
+
+        if (genreModalTargetsEdit)
+        {
+            if (editingFilme is not null && string.Equals(editingFilme.Genero, oldName, StringComparison.OrdinalIgnoreCase))
+                editingFilme.Genero = newName;
+
+            return;
+        }
+
+        if (string.Equals(filmeModel.Genero, oldName, StringComparison.OrdinalIgnoreCase))
+            filmeModel.Genero = newName;
+    }
+
+    private void ClearSelectedGenreIfMatches(string genreName)
+    {
+        if (genreModalTargetsEdit)
+        {
+            if (editingFilme is not null && string.Equals(editingFilme.Genero, genreName, StringComparison.OrdinalIgnoreCase))
+                editingFilme.Genero = string.Empty;
+
+            return;
+        }
+
+        if (string.Equals(filmeModel.Genero, genreName, StringComparison.OrdinalIgnoreCase))
+            filmeModel.Genero = string.Empty;
+    }
+
+    private void UpdateSelectedCityAfterRename(string? oldName, string newName)
+    {
+        if (string.IsNullOrWhiteSpace(oldName))
+            return;
+
+        if (cityModalTargetsEdit)
+        {
+            if (editingFilme is not null && string.Equals(editingFilme.Cidade, oldName, StringComparison.OrdinalIgnoreCase))
+                editingFilme.Cidade = newName;
+
+            return;
+        }
+
+        if (string.Equals(filmeModel.Cidade, oldName, StringComparison.OrdinalIgnoreCase))
+            filmeModel.Cidade = newName;
+    }
+
+    private void ClearSelectedCityIfMatches(string cityName)
+    {
+        if (cityModalTargetsEdit)
+        {
+            if (editingFilme is not null && string.Equals(editingFilme.Cidade, cityName, StringComparison.OrdinalIgnoreCase))
+                editingFilme.Cidade = string.Empty;
+
+            return;
+        }
+
+        if (string.Equals(filmeModel.Cidade, cityName, StringComparison.OrdinalIgnoreCase))
+            filmeModel.Cidade = string.Empty;
+    }
+
+    private DateTime BuildEditEventDateTime()
+    {
+        if (TimeOnly.TryParse(editTime, out var parsedTime))
+            return editDateOnly.Date.Add(parsedTime.ToTimeSpan());
+
+        return editDateOnly.Date.AddHours(20);
+    }
+
+    private async Task HandleCreateImageSelected(InputFileChangeEventArgs args)
+    {
+        var imageDataUrl = await ConvertImageToDataUrlAsync(args.File);
+        if (string.IsNullOrWhiteSpace(imageDataUrl))
+            return;
+
+        filmeModel.ImagemUrl = imageDataUrl;
+        createImageFileName = args.File.Name;
+    }
+
+    private async Task HandleEditImageSelected(InputFileChangeEventArgs args)
+    {
+        if (editingFilme is null)
+            return;
+
+        var imageDataUrl = await ConvertImageToDataUrlAsync(args.File);
+        if (string.IsNullOrWhiteSpace(imageDataUrl))
+            return;
+
+        editingFilme.ImagemUrl = imageDataUrl;
+        editImageFileName = args.File.Name;
+    }
+
+    private async Task<string?> ConvertImageToDataUrlAsync(IBrowserFile file)
+    {
+        const long maxFileSize = 5 * 1024 * 1024;
+
+        if (!file.ContentType.StartsWith("image/", StringComparison.OrdinalIgnoreCase))
+        {
+            isError = true;
+            statusMessage = "Selecione um arquivo de imagem válido.";
+            return null;
+        }
+
+        try
+        {
+            await using var stream = file.OpenReadStream(maxFileSize);
+            using var memory = new MemoryStream();
+            await stream.CopyToAsync(memory);
+            var base64 = Convert.ToBase64String(memory.ToArray());
+            return $"data:{file.ContentType};base64,{base64}";
+        }
+        catch
+        {
+            isError = true;
+            statusMessage = "A imagem precisa ter no máximo 5 MB.";
+            return null;
+        }
+    }
+
+    private void Logout()
+    {
+        Session.Logout();
+        Navigation.NavigateTo("/");
+    }
+}

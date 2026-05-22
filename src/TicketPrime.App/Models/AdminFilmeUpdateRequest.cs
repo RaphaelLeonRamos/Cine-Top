@@ -1,0 +1,19 @@
+namespace CineTop.App.Models;
+
+public class AdminFilmeUpdateRequest
+{
+    public string Nome { get; set; } = string.Empty;
+    public string Sala { get; set; } = string.Empty;
+    public string Cidade { get; set; } = string.Empty;
+    public string Diretor { get; set; } = string.Empty;
+    public string Genero { get; set; } = string.Empty;
+
+    public int CapacidadeTotal { get; set; }
+    public DateTime DataSessao { get; set; }
+
+    public decimal PrecoPadrao { get; set; }
+    public int DuracaoMinutos { get; set; }
+    public string Classificacao { get; set; } = string.Empty;
+    public string Sinopse { get; set; } = string.Empty;
+    public string? ImagemUrl { get; set; }
+}

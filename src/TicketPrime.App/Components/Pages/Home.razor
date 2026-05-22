@@ -1,0 +1,145 @@
+@page "/"
+
+@inject CineTopApiClient ApiClient
+@inject AuthOverlayState AuthOverlay
+@inject NavigationManager Navigation
+@inject UserSessionState Session
+
+<PageTitle>Entrar</PageTitle>
+
+<div class="landing-shell">
+    <section class="landing-hero">
+        <div class="landing-hero__copy">
+            <span class="eyebrow">Cinema em cartaz para descobrir agora</span>
+            <h1>Encontre o próximo filme e escolha sua sessão em poucos cliques.</h1>
+            <p>Uma vitrine mais clara para comparar horários, salas, preços e seguir para a compra com segurança.</p>
+
+            <div class="landing-search">
+                <div class="landing-search__field">
+                    <span>Busca em destaque</span>
+                    <strong>Qual filme você quer assistir nesta semana?</strong>
+                </div>
+                <button class="search-button" type="button" @onclick='() => Navigation.NavigateTo("/filmes")'>Buscar filmes</button>
+            </div>
+
+            <div class="landing-tags">
+                <span>Ação</span>
+                <span>Drama</span>
+                <span>Animação</span>
+                <span>São Paulo</span>
+                <span>Rio de Janeiro</span>
+            </div>
+
+            <div class="landing-metrics">
+                <div>
+                    <strong>@featuredFilmes.Count</strong>
+                    <span>filmes em destaque</span>
+                </div>
+                <div>
+                    <strong>@featuredCitiesCount</strong>
+                    <span>cidades com sessões</span>
+                </div>
+                <div>
+                    <strong>Compra fácil</strong>
+                    <span>sessões, assentos e ingressos</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="landing-hero__banner">
+            <article class="hero-banner hero-banner--large">
+                <span>Em cartaz</span>
+                <strong>Grandes estreias para os próximos dias</strong>
+                <p>Descubra filmes com visual forte, sessão bem definida e compra mais direta.</p>
+            </article>
+            <article class="hero-banner hero-banner--small">
+                <span>Destaque da semana</span>
+                <strong>Filmes com cara de tela grande</strong>
+            </article>
+        </div>
+    </section>
+
+    <section class="home-sections">
+        <div class="section-head">
+            <div>
+                <span class="eyebrow">Filmes selecionados</span>
+                <h2>Os destaques que puxam a jornada do cliente</h2>
+            </div>
+            <button class="ghost-button" type="button" @onclick='() => Navigation.NavigateTo("/filmes")'>Ver catálogo completo</button>
+        </div>
+
+        <div class="home-event-grid">
+            @foreach (var item in featuredFilmes)
+            {
+                <article class="home-event-card">
+                    @if (!string.IsNullOrWhiteSpace(item.ImagemUrl))
+                    {
+                        <img src="@item.ImagemUrl" alt="@item.Nome" />
+                    }
+                    <div class="home-event-card__body">
+                        <span class="pill">@item.Genero</span>
+                        <h3>@item.Nome</h3>
+                        <p>@item.Sala, @item.Cidade</p>
+                        <p>@item.DataSessao.ToString("dd/MM/yyyy 'às' HH:mm")</p>
+                        <div class="home-event-card__footer">
+                            <strong>R$ @item.PrecoPadrao.ToString("0.00")</strong>
+                            <div class="home-event-card__actions">
+                                <button class="ghost-button" type="button" @onclick='() => Navigation.NavigateTo($"/filmes/{item.Id}")'>Ver sessão</button>
+                                <button class="secondary-button" type="button" @onclick='() => BuyFilme(item.Id)'>Comprar agora</button>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+            }
+        </div>
+    </section>
+
+    <section class="home-showcase">
+        <article class="showcase-panel">
+            <span class="eyebrow">Categorias em alta</span>
+            <h2>Filtros claros para cidade, gênero, horário e sala.</h2>
+            <p>O cliente entende rápido onde clicar, compara opções com menos atrito e avança melhor para a compra.</p>
+        </article>
+
+        <article class="showcase-panel showcase-panel--dark">
+            <span class="eyebrow">Fluxo de compra</span>
+            <h2>Escolha o filme, veja os detalhes da sessão, selecione assentos e finalize no carrinho.</h2>
+            <p>Uma jornada em etapas, mais próxima do padrão de grandes plataformas de cinema.</p>
+        </article>
+    </section>
+
+</div>
+
+@code {
+    private readonly List<FilmeViewModel> featuredFilmes = [];
+    private int featuredCitiesCount;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            featuredFilmes.Clear();
+            featuredFilmes.AddRange((await ApiClient.GetFilmesAsync()).Take(3));
+            featuredCitiesCount = featuredFilmes
+                .Select(item => item.Cidade)
+                .Where(item => !string.IsNullOrWhiteSpace(item))
+                .Distinct()
+                .Count();
+        }
+        catch
+        {
+            featuredCitiesCount = 0;
+        }
+    }
+
+    private void BuyFilme(int filmeId)
+    {
+        if (Session.CurrentUser is null)
+        {
+            AuthOverlay.OpenLogin();
+            return;
+        }
+
+        Navigation.NavigateTo($"/filmes/{filmeId}/assentos");
+    }
+}

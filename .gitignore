@@ -1,0 +1,35 @@
+# Build output
+bin/
+obj/
+temp-build/
+
+# Visual Studio / VS Code
+.vs/
+.vscode/*.log
+
+# User-specific files
+*.user
+*.suo
+
+# Local database artifacts
+*.db
+*.db.*.bak
+*.db-journal
+*.db-journal.*.bak
+*.db-shm
+*.db-wal
+**/App_Data/*.db
+**/App_Data/*.db.*.bak
+**/App_Data/*.db-journal
+**/App_Data/*.db-journal.*.bak
+**/App_Data/*.db-shm
+**/App_Data/*.db-wal
+
+# Local generated artifacts
+outputs/
+app-out.log
+app-err.log
+
+# OS files
+Thumbs.db
+Desktop.ini
