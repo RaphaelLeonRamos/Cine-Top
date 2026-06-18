@@ -1,7 +1,11 @@
 # CineTop
 
 CineTop e um sistema web para venda e gerenciamento de ingressos de cinema. O projeto permite que clientes criem conta, escolham filmes, selecionem assentos, apliquem cupons quando quiserem e finalizem compras. Tambem possui area administrativa para gerenciar filmes, cupons, generos, cidades e acompanhar relatorios de vendas.
+## Integrantes
 
+- Raphael Leon Ramos da Silva - 06004469
+- Julio Henrique Oliveira Carvalho - 06010951
+- Lian da Silva - 06010870
 ## Tecnologias usadas
 
 - C#: linguagem principal do backend, frontend Blazor e regras de negocio.
