@@ -1,82 +1,84 @@
-# Documentacao do CineTop
+# Documentação do CineTop
 
-Esta pasta concentra os documentos principais do projeto CineTop: requisitos, historias de usuario e material de apoio para apresentacao.
+Esta pasta reúne a documentação atual do CineTop, incluindo requisitos, especificação, histórias de usuário, decisão arquitetural, operação, riscos e apoio para entrega.
 
-## Visao geral
+## Visão Geral
 
-O CineTop e uma aplicacao web para compra e administracao de ingressos de cinema. O cliente pode se cadastrar, entrar no sistema, escolher filmes, selecionar assentos, revisar o carrinho, aplicar cupom opcionalmente e finalizar a compra. O administrador consegue cadastrar filmes, editar informacoes, enviar imagens do computador, gerenciar cupons, generos, cidades e acompanhar relatorios de vendas.
+O CineTop é uma aplicação web de cinema para compra e gestão de ingressos. O cliente pode criar conta, fazer login, escolher filmes, selecionar assentos, revisar o carrinho, aplicar cupom opcionalmente e finalizar a compra. O administrador consegue gerenciar filmes, imagens, cupons, gêneros, cidades e relatórios de vendas.
+
+## Documentos
+
+| Arquivo | Finalidade |
+| --- | --- |
+| `requisitos.md` | Requisitos funcionais, não funcionais, regras de negócio e critérios gerais |
+| `specs.md` | Especificação técnica/funcional consolidada do sistema |
+| `História de Usuário` | Backlog completo por épicos e histórias |
+| `Historia usuario` | Resumo das principais histórias para apresentação |
+| `adr.md` | Decisões arquiteturais do projeto |
+| `operacao.md` | Matriz de riscos, SLO, métricas e checklist operacional |
+| `Raphael` | Backlog em formato de entrega acadêmica |
 
 ## Arquitetura
 
-O projeto esta dividido em tres partes principais:
+O projeto é dividido em:
 
 - API: `src/TicketPrime.API/CineTop.API.csproj`
-- Aplicacao web: `src/TicketPrime.App/CineTop.App.csproj`
+- App web: `src/TicketPrime.App/CineTop.App.csproj`
 - Testes: `tests/TicketPrime.Tests/CineTop.Tests.csproj`
 
-Mesmo que algumas pastas ainda tenham o nome historico `TicketPrime`, a identidade do sistema, os projetos e a documentacao estao voltados para o CineTop.
+Mesmo com nomes históricos em algumas pastas, o sistema documentado e entregue é o CineTop.
 
-## Portas locais
+## Portas Locais
 
 - App Blazor: http://localhost:5075
-- API: http://localhost:5248
-- HTTPS da API em desenvolvimento: https://localhost:7188
+- API HTTP: http://localhost:5248
+- API HTTPS em desenvolvimento: https://localhost:7188
 
-## Principais modulos
+## Módulos
 
-### Clientes
+### Cliente
 
-- Cadastro com CPF, nome, e-mail e senha.
-- Confirmacao de e-mail e senha na interface.
-- Validacao de CPF duplicado.
-- Validacao de e-mail duplicado.
-- Login do cliente.
-- Perfil do usuario.
-- Consulta de compras/reservas.
+- Cadastro com CPF, nome, e-mail, confirmação de e-mail, senha e confirmação de senha.
+- Login com e-mail ou CPF e senha.
+- Botão para mostrar/ocultar senha.
+- Perfil do usuário.
+- Consulta de reservas/compras.
 
 ### Filmes
 
-- Listagem publica de filmes.
-- Tela inicial com destaques.
-- Detalhes do filme.
-- Cadastro administrativo de filmes.
-- Edicao administrativa em janela modal.
-- Exclusao de filmes.
-- Upload de imagem pelo computador do administrador.
-- Cadastro e gerenciamento de generos.
-- Cadastro e gerenciamento de cidades.
+- Listagem pública.
+- Página inicial com destaques.
+- Página de detalhes.
+- Cadastro administrativo.
+- Edição em modal.
+- Exclusão.
+- Upload de imagem pelo computador.
+- Catálogo de gêneros.
+- Catálogo de cidades.
 
-### Compras
+### Compra
 
-- Selecionar assentos.
-- Adicionar ingressos ao carrinho.
-- Finalizar compra com ou sem cupom.
-- Escolher forma de pagamento.
-- Controlar assentos ocupados.
-- Controlar capacidade da sala.
-- Limitar a compra a ate 7 ingressos por cliente para o mesmo filme.
+- Escolha de assentos.
+- Carrinho.
+- Forma de pagamento.
+- Compra sem cupom.
+- Compra com cupom válido.
+- Controle de assentos ocupados.
+- Controle de capacidade.
+- Limite de 7 ingressos por CPF para o mesmo filme.
 
-### Cupons
-
-- Cadastro de cupons.
-- Edicao de cupons.
-- Exclusao de cupons.
-- Validacao de valor minimo.
-- Aplicacao de porcentagem de desconto.
-- Compra permitida mesmo sem cupom.
-
-### Administracao
+### Administração
 
 - Login administrativo.
 - Painel de controle de ingressos.
-- Painel de relatorio de vendas.
-- Ultimas compras.
+- Painel de relatório de vendas.
+- Últimas compras.
 - Filmes mais vendidos.
-- Tabela administrativa com cliente, filme, sessao, data da compra, pagamento, valor, status, codigo do pedido e assentos.
+- Tabela de vendas com cliente, filme, sessão, data, pagamento, valor, status, código e assentos.
 
-## Banco de dados
+## Banco de Dados
 
-O projeto usa SQLite. As principais tabelas sao:
+O projeto usa SQLite com Dapper. As tabelas principais são:
 
 - `Usuarios`
 - `Eventos`
@@ -86,15 +88,17 @@ O projeto usa SQLite. As principais tabelas sao:
 - `CidadesCatalogo`
 - `PasswordResetCodes`
 
-No codigo, a tabela `Eventos` representa os filmes e sessoes de cinema.
+Observação: por histórico do banco, a tabela `Eventos` representa os filmes/sessões.
 
-## Endpoints principais
+## Endpoints Principais
 
-### Usuarios e autenticacao
+### Usuários e autenticação
 
 - `POST /api/usuarios`
 - `POST /api/auth/usuarios/cadastro`
 - `POST /api/auth/usuarios/login`
+- `POST /api/auth/usuarios/redefinir-senha/solicitar`
+- `POST /api/auth/usuarios/redefinir-senha/confirmar`
 - `POST /api/auth/admin/login`
 - `GET /api/usuarios`
 - `GET /api/usuarios/{cpf}/perfil`
@@ -104,10 +108,10 @@ No codigo, a tabela `Eventos` representa os filmes e sessoes de cinema.
 
 - `GET /api/filmes`
 - `GET /api/filmes/{id}`
+- `GET /api/filmes/{id}/assentos-ocupados`
 - `POST /api/filmes`
 - `PUT /api/admin/filmes/{id}`
 - `DELETE /api/admin/filmes/{id}`
-- `GET /api/filmes/{id}/assentos-ocupados`
 
 ### Cupons
 
@@ -123,7 +127,7 @@ No codigo, a tabela `Eventos` representa os filmes e sessoes de cinema.
 - `GET /api/reservas/{cpf}`
 - `GET /api/admin/vendas`
 
-### Catalogos administrativos
+### Catálogos administrativos
 
 - `GET /api/admin/generos`
 - `POST /api/admin/generos`
@@ -134,28 +138,22 @@ No codigo, a tabela `Eventos` representa os filmes e sessoes de cinema.
 - `PUT /api/admin/cidades/{nome}`
 - `DELETE /api/admin/cidades/{nome}`
 
-## Como rodar
+## Comandos Úteis
 
-API:
+Rodar API:
 
 ```powershell
 dotnet run --project ".\src\TicketPrime.API\CineTop.API.csproj"
 ```
 
-App:
+Rodar App:
 
 ```powershell
 dotnet run --project ".\src\TicketPrime.App\CineTop.App.csproj"
 ```
 
-Testes:
+Rodar testes:
 
 ```powershell
 dotnet test ".\tests\TicketPrime.Tests\CineTop.Tests.csproj"
 ```
-
-## Documentos desta pasta
-
-- `requisitos.md`: requisitos funcionais, nao funcionais e regras de negocio.
-- `História de Usuário`: backlog completo em formato de epicos e historias.
-- `Historia usuario`: resumo e guia de leitura das historias.

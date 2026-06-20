@@ -1,35 +1,56 @@
 # Deploy do CineTop no Railway
 
-Este projeto deve ser publicado como dois serviços no Railway:
+O CineTop deve ser publicado como dois serviços separados:
 
 1. `CineTop.API`
 2. `CineTop.App`
 
-## Serviço da API
+## 1. Serviço da API
 
-Configure o serviço da API usando o arquivo:
+Use o arquivo:
 
 ```text
 Dockerfile.api
 ```
 
-Variáveis de ambiente necessárias:
+Variáveis obrigatórias:
 
 ```text
 ASPNETCORE_ENVIRONMENT=Production
+Database__Path=/data/CineTop.db
 AdminAccess__Token=troque-por-um-token-grande-e-secreto
 AdminAccess__Login=troque-o-login-do-admin
 AdminAccess__Password=troque-a-senha-do-admin
-Database__Path=/data/CineTop.db
 ```
 
-Para manter o banco SQLite salvo depois de reiniciar ou publicar novamente, adicione um Volume no Railway montado em:
+Volume obrigatório para persistência do SQLite:
 
 ```text
 /data
 ```
 
-Variáveis opcionais para envio de e-mail, caso o fluxo de redefinição de senha volte a ser usado:
+Sem esse volume, o banco pode ser perdido em redeploy ou reinício.
+
+## 2. Serviço do App
+
+Use o arquivo:
+
+```text
+Dockerfile.app
+```
+
+Variáveis obrigatórias:
+
+```text
+ASPNETCORE_ENVIRONMENT=Production
+CineTopApi__BaseUrl=https://URL-DA-API-NO-RAILWAY/
+```
+
+Depois de publicar a API, copie a URL pública dela e configure no App.
+
+## 3. Variáveis Opcionais de E-mail
+
+Use apenas se o fluxo de redefinição de senha por e-mail for demonstrado em produção.
 
 ```text
 Email__SmtpHost=smtp.gmail.com
@@ -41,27 +62,24 @@ Email__FromName=CineTop
 Email__UseSsl=true
 ```
 
-## Serviço do App
+Não coloque senha de Gmail no código nem no GitHub.
 
-Configure o serviço do App usando o arquivo:
+## 4. Ordem Recomendada
 
-```text
-Dockerfile.app
-```
+1. Criar serviço da API.
+2. Configurar variáveis da API.
+3. Criar volume `/data`.
+4. Publicar API.
+5. Testar rota `/api/filmes`.
+6. Criar serviço do App.
+7. Configurar `CineTopApi__BaseUrl`.
+8. Publicar App.
+9. Testar cadastro, login, catálogo, carrinho e relatório admin.
 
-Variáveis de ambiente necessárias:
+## 5. Observações
 
-```text
-ASPNETCORE_ENVIRONMENT=Production
-CineTopApi__BaseUrl=https://URL-DA-SUA-API-NO-RAILWAY/
-```
-
-Depois que a API estiver publicada, copie a URL dela e coloque em `CineTopApi__BaseUrl`.
-
-## Observações importantes
-
-- Não use `localhost` no Railway para conectar App e API.
-- O Railway define a porta automaticamente pela variável `PORT`; os Dockerfiles já estão preparados para isso.
-- O banco SQLite funciona no Railway se o Volume estiver configurado em `/data`.
-- Sem Volume, os dados cadastrados podem ser perdidos em redeploy ou reinício.
-- Não coloque senha do Gmail, token de admin ou senha do admin direto no código.
+- Não use `localhost` no Railway para comunicação entre App e API.
+- Railway define a porta pela variável `PORT`; os Dockerfiles já tratam isso.
+- A API cria as tabelas necessárias na inicialização.
+- Use credenciais fortes para admin.
+- Se a API não iniciar em produção, confira primeiro as variáveis `AdminAccess`.

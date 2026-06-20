@@ -1,133 +1,117 @@
-# Guia Resumido de Historias de Usuario - CineTop
+# Guia Resumido de Histórias de Usuário - CineTop
 
-Este arquivo resume as historias mais importantes do CineTop. O backlog completo esta no arquivo `História de Usuário`.
+Este arquivo resume as principais histórias para apresentação. O backlog completo está em `História de Usuário`.
 
-## Formato usado
+## 1. Cadastro de cliente
 
-As historias seguem o modelo:
+Como cliente, quero criar uma conta com CPF, nome, e-mail e senha, para comprar ingressos.
 
-```text
-Como [perfil],
-quero [acao],
-para [beneficio].
-```
+Processo:
 
-Cada historia tambem possui criterios de aceitacao e tarefas tecnicas para explicar como a funcionalidade foi planejada e implementada.
+- Cliente preenche cadastro.
+- App valida confirmação de e-mail e senha.
+- API bloqueia CPF/e-mail duplicados.
+- Senha é salva com hash.
 
-## Principais historias do projeto
+## 2. Login
 
-### 1. Cadastro de cliente
+Como cliente, quero entrar com e-mail/CPF e senha, para acessar compras e reservas.
 
-Como cliente, quero criar uma conta com CPF, nome, e-mail e senha, para comprar ingressos de cinema.
+Processo:
 
-Resumo do processo:
+- Cliente informa credenciais.
+- API valida usuário e senha.
+- App exibe mensagem em caso de erro.
+- Campo de senha pode ser exibido ou ocultado.
 
-- O usuario preenche os dados na tela de cadastro.
-- A interface valida confirmacao de e-mail e senha.
-- A API verifica se CPF ou e-mail ja existem.
-- O sistema salva o cliente no banco quando os dados estao corretos.
+## 3. Filmes em cartaz
 
-### 2. Login de cliente
+Como cliente, quero ver filmes disponíveis, para escolher uma sessão.
 
-Como cliente, quero entrar com e-mail e senha, para acessar minhas compras e finalizar pedidos.
+Processo:
 
-Resumo do processo:
+- API lista filmes.
+- App mostra catálogo e destaques.
+- Cliente acessa detalhes do filme.
 
-- O usuario informa e-mail e senha.
-- O sistema valida as credenciais.
-- A tela possui botao para mostrar ou ocultar a senha digitada.
-- Em caso de erro, uma mensagem e exibida.
+## 4. Cadastro de filmes
 
-### 3. Listagem de filmes
+Como administrador, quero cadastrar filmes, para disponibilizar ingressos.
 
-Como cliente, quero visualizar filmes em cartaz, para escolher uma sessao.
+Processo:
 
-Resumo do processo:
+- Admin preenche dados do filme.
+- Admin escolhe cidade e gênero.
+- Admin seleciona imagem do computador.
+- API salva o cadastro.
 
-- A API retorna os filmes cadastrados.
-- A tela inicial exibe filmes em destaque.
-- O catalogo mostra informacoes como genero, cidade, sala, data e preco.
+## 5. Edição em pop-up
 
-### 4. Cadastro de filme pelo administrador
+Como administrador, quero editar filme em uma janela modal, para corrigir dados sem perder o contexto.
 
-Como administrador, quero cadastrar filmes com sessao, preco, genero, cidade e imagem, para disponibilizar ingressos.
+Processo:
 
-Resumo do processo:
+- Admin clica em editar.
+- Modal abre com os dados atuais.
+- Alterações são enviadas para a API.
+- Lista é atualizada.
 
-- O administrador preenche o formulario.
-- Genero e cidade podem ser selecionados em catalogos.
-- A imagem pode ser escolhida do computador.
-- A API salva o filme no banco.
+## 6. Gêneros e cidades
 
-### 5. Edicao de filme em janela modal
+Como administrador, quero gerenciar gêneros e cidades, para corrigir erros e reutilizar opções.
 
-Como administrador, quero editar filmes em uma janela, para corrigir dados sem perder o contexto da tela.
+Processo:
 
-Resumo do processo:
+- Admin abre modal de gerenciamento.
+- Pode criar, selecionar, editar ou excluir.
+- Exclusão é bloqueada quando item está em uso.
 
-- O administrador clica em editar.
-- O sistema abre um modal com os dados atuais.
-- Depois de salvar, a lista e atualizada.
+## 7. Carrinho e assentos
 
-### 6. Gerenciamento de generos e cidades
+Como cliente, quero escolher assentos e revisar o carrinho, para confirmar a compra.
 
-Como administrador, quero cadastrar, editar e excluir generos e cidades, para corrigir erros de digitacao e manter o catalogo organizado.
+Processo:
 
-Resumo do processo:
+- Cliente escolhe filme.
+- Cliente seleciona assentos livres.
+- Carrinho mostra resumo, quantidade e total.
 
-- O administrador abre o modal de gerenciamento.
-- Pode criar novos itens.
-- Pode editar itens ja existentes.
-- Pode excluir itens quando o sistema permitir.
+## 8. Compra com ou sem cupom
 
-### 7. Compra de ingresso
+Como cliente, quero poder comprar com cupom válido ou sem cupom.
 
-Como cliente, quero selecionar assentos e finalizar a compra, para garantir meus ingressos.
+Processo:
 
-Resumo do processo:
+- Sem cupom, compra segue com valor normal.
+- Com cupom válido, desconto é aplicado.
+- Cupom inválido gera mensagem sem impedir compra sem desconto.
 
-- O cliente escolhe filme e assentos.
-- O carrinho mostra quantidade, assentos e valor.
-- O cliente escolhe a forma de pagamento.
-- A API registra a reserva.
+## 9. Regras de venda
 
-### 8. Compra com ou sem cupom
+Como sistema, quero controlar limite, capacidade e assentos, para evitar venda incorreta.
 
-Como cliente, quero poder finalizar minha compra mesmo sem cupom, para nao depender de promocao.
+Processo:
 
-Resumo do processo:
+- Limite de 7 ingressos por CPF para o mesmo filme.
+- Capacidade da sala é verificada.
+- Assentos ocupados são bloqueados.
 
-- Se nao houver cupom, a compra usa o valor normal.
-- Se houver cupom valido, o sistema aplica desconto.
-- Se o cupom for invalido, o sistema informa o erro sem impedir a compra sem desconto.
+## 10. Relatório de vendas
 
-### 9. Controle de capacidade e limite de ingressos
+Como administrador, quero ver vendas, últimas compras e filmes mais vendidos, para acompanhar o cinema.
 
-Como sistema, quero controlar capacidade e limite por cliente, para evitar venda incorreta.
+Processo:
 
-Resumo do processo:
+- API calcula indicadores.
+- App exibe cards de vendas.
+- Relatório mostra últimas compras.
+- Relatório mostra ranking de filmes.
 
-- O sistema verifica quantos ingressos ja foram vendidos.
-- O sistema bloqueia venda acima da capacidade da sala.
-- O sistema limita a compra a ate 7 ingressos por CPF para o mesmo filme.
-- O sistema impede compra duplicada de assentos.
+## Tecnologias Relacionadas
 
-### 10. Relatorio de vendas
-
-Como administrador, quero visualizar vendas, ultimas compras e filmes mais vendidos, para acompanhar o desempenho do cinema.
-
-Resumo do processo:
-
-- A API calcula indicadores de vendas.
-- A tela mostra total vendido, ingressos vendidos e pagamentos.
-- O relatorio lista ultimas compras.
-- O relatorio mostra ranking de filmes mais vendidos.
-
-## Tecnologias relacionadas
-
-- C# e .NET 9: regras de negocio, API e aplicacao.
-- ASP.NET Core: endpoints da API.
-- Blazor/Razor: telas do usuario e do administrador.
-- SQLite: armazenamento de usuarios, filmes, reservas, cupons, cidades e generos.
-- Dapper: consultas e comandos no banco.
-- xUnit: testes automatizados.
+- C# e .NET 9: API, App e regras.
+- ASP.NET Core: endpoints.
+- Blazor/Razor: telas.
+- SQLite e Dapper: banco e consultas.
+- xUnit: testes.
+- Docker/Railway: deploy.

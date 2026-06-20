@@ -1,332 +1,337 @@
-# Product Backlog – Sistema CineTop 🎟️
+# Product Backlog - Sistema CineTop
 
-Este documento descreve o backlog completo do sistema CineTop, contendo as funcionalidades necessárias para o desenvolvimento da API de venda de ingressos.
+Este documento apresenta o backlog do sistema CineTop em formato acadêmico, com épicos, histórias, critérios de aceitação e tarefas técnicas.
 
----
+## Épico 1 - Gestão de Usuários
 
-# Épico 1 – Gestão de Usuários
+### História 1 - Cadastro de usuário
 
-## História 1 – Cadastro de Usuário
+Como cliente, quero me cadastrar com CPF, nome, e-mail e senha, para poder comprar ingressos de cinema.
 
-Como cliente, Quero me cadastrar no sistema com CPF, nome e email, Para poder comprar ingressos.
+Critérios de aceitação:
 
-### Critérios de Aceitação
+- Dado que o cliente informa dados válidos, quando enviar o cadastro, então o sistema deve registrar o usuário.
+- Dado que o CPF já existe, quando tentar cadastrar, então o sistema deve retornar erro.
+- Dado que o e-mail já existe, quando tentar cadastrar, então o sistema deve avisar que já existe uma conta.
+- Dado que a confirmação de e-mail ou senha não confere, quando tentar cadastrar, então a tela deve exibir aviso.
 
-Dado que um cliente deseja se cadastrar  
-Quando ele enviar CPF, nome e email para a API  
-Então o sistema deve registrar o usuário no banco de dados.
+Tarefas técnicas:
 
-### Tarefas Técnicas
+- Criar endpoint `POST /api/auth/usuarios/cadastro`.
+- Validar CPF duplicado.
+- Validar e-mail duplicado.
+- Salvar senha com hash.
+- Exibir mensagens na interface.
 
-- Criar endpoint `POST /api/usuarios`
-- Validar se CPF já existe
-- Inserir usuário na tabela `Usuarios`
-- Retornar erro `400 BadRequest` se CPF duplicado
+### História 2 - Login do cliente
 
----
+Como cliente, quero acessar o sistema com e-mail/CPF e senha, para comprar ingressos e consultar minhas reservas.
 
-## História 2 – Validação de CPF duplicado
+Critérios de aceitação:
 
-Como sistema, Quero validar se o CPF já existe no banco, Para evitar cadastros duplicados.
+- Dado que as credenciais são válidas, quando entrar, então o sistema deve liberar o acesso.
+- Dado que as credenciais são inválidas, quando entrar, então o sistema deve retornar mensagem de erro.
+- Dado que estou digitando a senha, quando clicar no botão de visibilidade, então a senha deve aparecer ou ocultar.
 
-### Critérios de Aceitação
+Tarefas técnicas:
 
-Dado que um CPF já está cadastrado  
-Quando um novo cadastro for enviado com o mesmo CPF  
-Então o sistema deve retornar erro.
+- Criar endpoint `POST /api/auth/usuarios/login`.
+- Validar senha com hash.
+- Criar controle de sessão no App.
 
-### Tarefas Técnicas
+### História 3 - Perfil do usuário
 
-- Consultar CPF na tabela `Usuarios`
-- Bloquear cadastro duplicado
-- Retornar `BadRequest`
+Como cliente, quero consultar e atualizar meus dados pessoais, para manter minhas informações corretas.
 
----
+Critérios de aceitação:
 
-# Épico 2 – Gestão de Eventos
+- Dado que estou logado, quando acessar minha conta, então devo visualizar meus dados.
+- Dado que altero dados permitidos, quando salvar, então o sistema deve atualizar o perfil.
 
-## História 3 – Cadastro de Evento
+Tarefas técnicas:
 
-Como administrador, Quero cadastrar eventos, Para disponibilizar ingressos no sistema.
+- Criar endpoint `GET /api/usuarios/{cpf}/perfil`.
+- Criar endpoint `PUT /api/usuarios/{cpf}/perfil`.
+- Criar tela de minha conta.
 
-### Critérios de Aceitação
+## Épico 2 - Gestão de Filmes
 
-Dado que o administrador possui os dados do evento  
-Quando ele enviar os dados para a API  
-Então o sistema deve salvar o evento no banco.
+### História 4 - Cadastro de filme
 
-### Tarefas Técnicas
+Como administrador, quero cadastrar filmes com sessão, sala, preço e imagem, para disponibilizar ingressos para venda.
 
-- Criar endpoint `POST /api/eventos`
-- Inserir evento na tabela `Eventos`
+Critérios de aceitação:
 
----
+- Dado que o administrador preenche os campos obrigatórios, quando publicar, então o filme deve ser salvo.
+- Dado que o administrador escolhe uma imagem do computador, quando salvar, então a imagem deve aparecer no filme.
+- Dado que o administrador seleciona gênero e cidade, quando salvar, então esses dados devem ficar vinculados ao filme.
 
-## História 4 – Listagem de Eventos
+Tarefas técnicas:
 
-Como cliente, Quero visualizar os eventos disponíveis, Para escolher qual ingresso comprar.
+- Criar endpoint `POST /api/filmes`.
+- Criar formulário administrativo.
+- Permitir upload de imagem local.
+- Integrar catálogos de gênero e cidade.
 
-### Critérios de Aceitação
+### História 5 - Listagem e detalhes de filmes
 
-Dado que existem eventos cadastrados  
-Quando o cliente solicitar a lista de eventos  
-Então o sistema deve retornar todos os eventos.
+Como cliente, quero visualizar filmes disponíveis e seus detalhes, para escolher a sessão.
 
-### Tarefas Técnicas
+Critérios de aceitação:
 
-- Criar endpoint `GET /api/eventos`
-- Buscar eventos no banco
-- Retornar JSON
+- Dado que existem filmes cadastrados, quando acessar o catálogo, então os filmes devem aparecer.
+- Dado que clico em um filme, quando abrir detalhes, então devo ver sinopse, sala, data, horário, preço e classificação.
 
----
+Tarefas técnicas:
 
-## História 5 – Visualizar detalhes do evento
+- Criar endpoint `GET /api/filmes`.
+- Criar endpoint `GET /api/filmes/{id}`.
+- Criar telas de catálogo e detalhes.
 
-Como cliente, Quero visualizar detalhes do evento, Para saber informações antes de comprar.
+### História 6 - Edição de filme
 
-### Critérios de Aceitação
+Como administrador, quero editar filmes em uma janela modal, para corrigir informações sem sair do painel.
 
-Dado que um evento existe  
-Quando o cliente consultar o evento  
-Então o sistema deve retornar suas informações.
+Critérios de aceitação:
 
-### Tarefas Técnicas
+- Dado que clico em editar, quando a janela abrir, então os dados atuais devem aparecer.
+- Dado que salvo alterações válidas, quando a API processar, então o filme deve ser atualizado.
 
-- Criar endpoint `GET /api/eventos/{id}`
-- Buscar evento por ID
+Tarefas técnicas:
 
----
+- Criar modal de edição.
+- Criar endpoint `PUT /api/admin/filmes/{id}`.
+- Atualizar a lista após salvar.
 
-# Épico 3 – Gestão de Cupons
+### História 7 - Exclusão de filme
 
-## História 6 – Cadastro de Cupom
+Como administrador, quero excluir filmes, para remover sessões que não devem continuar à venda.
 
-Como administrador, Quero cadastrar cupons de desconto, Para oferecer promoções aos clientes.
+Critérios de aceitação:
 
-### Critérios de Aceitação
+- Dado que confirmo exclusão, quando o filme for removido, então ele não deve aparecer na listagem.
+- Dado que existem reservas ligadas ao filme, quando excluir, então o sistema deve tratar sem erro de banco.
 
-Dado que o administrador possui um cupom  
-Quando ele enviar os dados para a API  
-Então o sistema deve registrar o cupom.
+Tarefas técnicas:
 
-### Tarefas Técnicas
+- Criar endpoint `DELETE /api/admin/filmes/{id}`.
+- Tratar dependências de reservas.
 
-- Criar endpoint `POST /api/cupons`
-- Inserir cupom na tabela `Cupons`
+## Épico 3 - Catálogos de Gênero e Cidade
 
----
+### História 8 - Gerenciar gêneros
 
-## História 7 – Validação de Cupom
+Como administrador, quero cadastrar, editar, excluir e selecionar gêneros, para evitar digitação repetida e corrigir erros.
 
-Como sistema, Quero validar se o cupom existe, Para evitar cupons inválidos.
+Critérios de aceitação:
 
-### Critérios de Aceitação
+- Dado que cadastro um gênero, quando salvar, então ele deve aparecer para seleção.
+- Dado que edito um gênero, quando salvar, então a lista deve ser atualizada.
+- Dado que um gênero está em uso, quando excluir, então o sistema deve bloquear.
 
-Dado que um cliente informa um cupom  
-Quando o sistema verificar o banco  
-Então o cupom deve ser validado.
+Tarefas técnicas:
 
-### Tarefas Técnicas
+- Criar endpoints de gêneros.
+- Criar modal de gerenciamento.
+- Validar uso antes de excluir.
 
-- Buscar cupom na tabela `Cupons`
-- Validar código
+### História 9 - Gerenciar cidades
 
----
+Como administrador, quero cadastrar, editar, excluir e selecionar cidades, para organizar as sessões por localidade.
 
-## História 8 – Regra de valor mínimo
+Critérios de aceitação:
 
-Como sistema, Quero verificar se o valor do evento atende ao mínimo do cupom, Para aplicar o desconto corretamente.
+- Dado que cadastro uma cidade, quando salvar, então ela deve aparecer para seleção.
+- Dado que edito uma cidade, quando salvar, então a lista deve ser atualizada.
+- Dado que uma cidade está em uso, quando excluir, então o sistema deve bloquear.
 
-### Critérios de Aceitação
+Tarefas técnicas:
 
-Dado que um cupom possui valor mínimo  
-Quando o valor do evento for menor que o mínimo  
-Então o desconto não deve ser aplicado.
+- Criar endpoints de cidades.
+- Criar modal de gerenciamento.
+- Validar uso antes de excluir.
 
-### Tarefas Técnicas
+## Épico 4 - Cupons
 
-- Comparar `PrecoPadrao` com `ValorMinimoRegra`
+### História 10 - Cadastro e manutenção de cupom
 
----
+Como administrador, quero cadastrar, editar e excluir cupons, para oferecer descontos nos ingressos.
 
-# Épico 4 – Reservas de Ingressos
+Critérios de aceitação:
 
-## História 9 – Compra de ingresso
+- Dado que informo código, desconto e valor mínimo, quando salvar, então o cupom deve ser registrado.
+- Dado que o código já existe, quando cadastrar, então o sistema deve bloquear.
+- Dado que excluo um cupom, quando confirmar, então ele não deve mais ser aplicado.
 
-Como cliente, Quero comprar ingressos para um evento, Para participar do evento.
+Tarefas técnicas:
 
-### Critérios de Aceitação
+- Criar endpoint `POST /api/cupons`.
+- Criar endpoint `PUT /api/admin/cupons/{codigo}`.
+- Criar endpoint `DELETE /api/admin/cupons/{codigo}`.
 
-Dado que o usuário existe  
-E que o evento existe  
-Quando ele solicitar uma reserva  
-Então o sistema deve registrar a compra.
+### História 11 - Aplicação de cupom
 
-### Tarefas Técnicas
+Como cliente, quero aplicar cupom quando tiver um código válido, para receber desconto.
 
-- Criar endpoint `POST /api/reservas`
-- Inserir reserva na tabela `Reservas`
+Critérios de aceitação:
 
----
+- Dado que o cupom existe e atende ao valor mínimo, quando aplicar, então o desconto deve ser calculado.
+- Dado que o cupom é inválido, quando aplicar, então o sistema deve exibir mensagem.
+- Dado que não informo cupom, quando finalizar, então a compra deve continuar sem desconto.
 
-## História 10 – Registro de reservas
+Tarefas técnicas:
 
-Como sistema, Quero registrar reservas no banco de dados, Para controlar vendas.
+- Criar endpoint `POST /api/cupons/preview`.
+- Validar valor mínimo.
+- Permitir compra sem cupom.
 
-### Critérios de Aceitação
+## Épico 5 - Compra de Ingressos
 
-Dado que a reserva foi aprovada  
-Quando a compra for confirmada  
-Então o sistema deve salvar a reserva.
+### História 12 - Escolha de assentos
 
-### Tarefas Técnicas
+Como cliente, quero escolher assentos, para reservar lugares específicos.
 
-- Inserir dados na tabela `Reservas`
+Critérios de aceitação:
 
----
+- Dado que o assento está livre, quando selecionar, então ele deve ser adicionado ao carrinho.
+- Dado que o assento está ocupado, quando tentar selecionar, então ele deve ficar bloqueado.
 
-## História 11 – Consulta de reservas
+Tarefas técnicas:
 
-Como cliente, Quero consultar minhas reservas, Para acompanhar meus ingressos.
+- Criar endpoint de assentos ocupados.
+- Validar duplicidade de assentos.
+- Salvar assentos na reserva.
 
-### Critérios de Aceitação
+### História 13 - Carrinho e finalização
 
-Dado que um cliente possui reservas  
-Quando ele consultar suas reservas  
-Então o sistema deve retornar a lista.
+Como cliente, quero revisar meus ingressos no carrinho, para finalizar a compra com segurança.
 
-### Tarefas Técnicas
+Critérios de aceitação:
 
-- Criar endpoint `GET /api/reservas/{cpf}`
+- Dado que existem ingressos no carrinho, quando acessar, então devo ver filme, sessão, assentos e total.
+- Dado que clico em finalizar, quando os dados são válidos, então a reserva deve ser criada.
 
----
+Tarefas técnicas:
 
-# Épico 5 – Regras de Negócio
+- Criar estado de carrinho.
+- Criar tela de carrinho.
+- Criar endpoint `POST /api/reservas`.
 
-## História 12 – Limite por CPF
+### História 14 - Consulta de reservas
 
-Como sistema, Quero limitar reservas por CPF, Para evitar compras abusivas.
+Como cliente, quero consultar minhas reservas, para acompanhar os ingressos comprados.
 
-### Critérios de Aceitação
+Critérios de aceitação:
 
-Dado que um cliente já possui duas reservas  
-Quando tentar comprar novamente  
-Então a compra deve ser bloqueada.
+- Dado que tenho compras, quando consultar por CPF, então devo ver meus ingressos.
+- Dado que não tenho compras, quando consultar, então o sistema deve mostrar estado vazio.
 
-### Tarefas Técnicas
+Tarefas técnicas:
 
-- Contar reservas por CPF
-- Comparar limite
+- Criar endpoint `GET /api/reservas/{cpf}`.
+- Relacionar reservas e filmes.
 
----
+## Épico 6 - Regras de Negócio
 
-## História 13 – Controle de capacidade
+### História 15 - Limite por CPF
 
-Como sistema, Quero controlar capacidade do evento, Para evitar superlotação.
+Como sistema, quero limitar ingressos por CPF, para evitar compras abusivas.
 
-### Critérios de Aceitação
+Critérios de aceitação:
 
-Dado que a capacidade do evento foi atingida  
-Quando um cliente tentar comprar  
-Então a compra deve ser bloqueada.
+- Dado que o cliente já possui 7 ingressos para o mesmo filme, quando tentar comprar mais, então o sistema deve bloquear.
 
-### Tarefas Técnicas
+Tarefas técnicas:
 
-- Contar reservas do evento
-- Comparar com `CapacidadeTotal`
+- Somar reservas por CPF e filme.
+- Bloquear quando passar de 7.
 
----
+### História 16 - Controle de capacidade
 
-## História 14 – Cálculo de desconto
+Como sistema, quero controlar capacidade da sala, para não vender mais ingressos do que o permitido.
 
-Como sistema, Quero calcular desconto do cupom, Para gerar valor final correto.
+Critérios de aceitação:
 
-### Critérios de Aceitação
+- Dado que a capacidade foi atingida, quando tentar comprar, então a operação deve ser bloqueada.
 
-Dado que o cupom é válido  
-Quando aplicado  
-Então o valor final deve ser calculado.
+Tarefas técnicas:
 
-### Tarefas Técnicas
+- Somar ingressos vendidos.
+- Comparar com `CapacidadeTotal`.
 
-- Aplicar porcentagem de desconto
+### História 17 - Controle de assentos
 
----
+Como sistema, quero impedir venda duplicada de assentos, para garantir que cada lugar seja único.
 
-# Épico 6 – Segurança
+Critérios de aceitação:
 
-## História 15 – Prevenção SQL Injection
+- Dado que um assento já foi vendido, quando outro cliente tentar comprar, então o sistema deve bloquear.
 
-Como sistema, Quero usar parâmetros nas consultas SQL, Para evitar ataques.
+Tarefas técnicas:
 
-### Critérios de Aceitação
+- Consultar assentos ocupados.
+- Validar antes de inserir reserva.
 
-Dado que uma consulta SQL é executada  
-Quando receber parâmetros  
-Então deve usar `@param`.
+## Épico 7 - Relatórios Administrativos
 
-### Tarefas Técnicas
+### História 18 - Relatório de vendas
 
-- Usar parâmetros no Dapper
+Como administrador, quero visualizar relatório de vendas, para acompanhar o desempenho do cinema.
 
----
+Critérios de aceitação:
 
-## História 16 – Validação de dados
+- Dado que existem vendas, quando acessar o relatório, então devo ver total vendido, ingressos vendidos e pagamentos.
+- Dado que existem compras recentes, quando acessar, então devo ver últimas compras.
+- Dado que existem vendas por filme, quando acessar, então devo ver filmes mais vendidos.
 
-Como sistema, Quero validar dados recebidos pela API, Para evitar erros no banco.
+Tarefas técnicas:
 
-### Critérios de Aceitação
+- Criar endpoint `GET /api/admin/vendas`.
+- Criar tela `AdminVendas`.
+- Calcular indicadores.
 
-Dado que dados inválidos são enviados  
-Quando a API processar  
-Então deve retornar erro.
+## Épico 8 - Segurança, Testes e Deploy
 
-### Tarefas Técnicas
+### História 19 - Segurança administrativa
 
-- Validar campos obrigatórios
+Como sistema, quero proteger rotas administrativas, para impedir acesso indevido.
 
----
+Critérios de aceitação:
 
-# Épico 7 – Testes
+- Dado que uma rota administrativa é chamada sem token, quando processar, então deve retornar acesso negado.
+- Dado que o sistema está em produção, quando iniciar, então deve exigir credenciais por variáveis de ambiente.
 
-## História 17 – Testes automatizados
+Tarefas técnicas:
 
-Como desenvolvedor, Quero testes automatizados, Para garantir qualidade.
+- Usar header `X-Admin-Token`.
+- Configurar `AdminAccess`.
+- Remover segredos do código.
 
-### Tarefas Técnicas
+### História 20 - Testes automatizados
 
-- Criar projeto xUnit
-- Criar testes com `[Fact]`
+Como equipe, quero testes automatizados, para validar regras antes da entrega.
 
----
+Critérios de aceitação:
 
-## História 18 – Validação com Assert
+- Dado que os testes executam, quando o código está correto, então todos devem passar.
 
-Como desenvolvedor, Quero validar resultados com Assert, Para garantir funcionamento.
+Tarefas técnicas:
 
-### Tarefas Técnicas
+- Criar testes xUnit.
+- Rodar `dotnet test`.
 
-- Usar `Assert` nos testes
+### História 21 - Deploy Railway
 
----
+Como equipe, quero publicar API e App no Railway, para apresentar o sistema online.
 
-# Épico 8 – Documentação
+Critérios de aceitação:
 
-## História 19 – Documentação do projeto
+- Dado que a API está online, quando o App chamar endpoints, então deve usar a URL pública.
+- Dado que o banco está em produção, quando reiniciar, então os dados devem persistir.
 
-Como equipe técnica, Quero documentar o sistema, Para facilitar manutenção.
+Tarefas técnicas:
 
-### Tarefas Técnicas
-
-- Criar `README.md`
-- Criar `docs/requisitos.md`
-
----
-
-## História 20 – Instruções de execução
-
-Como desenvolvedor, Quero instruções para executar o sistema, Para facilitar uso do projeto.
-
-### Tarefas Técnicas
-
-- Documentar comandos no README
+- Criar `Dockerfile.api`.
+- Criar `Dockerfile.app`.
+- Configurar volume `/data`.
+- Configurar variáveis de ambiente.

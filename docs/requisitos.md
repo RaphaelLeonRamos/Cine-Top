@@ -2,273 +2,308 @@
 
 ## Objetivo
 
-O CineTop tem como objetivo permitir a venda de ingressos de cinema pela web, oferecendo cadastro de clientes, catalogo de filmes, escolha de assentos, carrinho, cupons, compras e painel administrativo com controle de filmes e relatorios de vendas.
+O CineTop deve permitir a venda de ingressos de cinema pela web, com cadastro de clientes, autenticação, catálogo de filmes, escolha de assentos, carrinho, cupons, reservas e painel administrativo com relatórios.
 
-## Perfis de usuario
+## Perfis
 
-- Cliente: pessoa que se cadastra, compra ingressos e consulta suas reservas.
-- Administrador: pessoa responsavel por gerenciar filmes, cidades, generos, cupons e relatorios.
+- Cliente: pessoa que cria conta, compra ingressos e consulta reservas.
+- Administrador: pessoa que gerencia filmes, cupons, gêneros, cidades e vendas.
 
-## Requisitos funcionais
+## Requisitos Funcionais
 
 ### RF01 - Cadastro de cliente
 
-O sistema deve permitir que um cliente crie conta informando CPF, nome, e-mail e senha.
+O sistema deve permitir cadastro com CPF, nome, e-mail e senha.
 
-Criterios:
+Critérios:
 
-- O CPF deve ser obrigatorio.
-- O nome deve ser obrigatorio.
-- O e-mail deve ser obrigatorio.
-- A senha deve ser obrigatoria.
-- A interface deve solicitar confirmacao de e-mail.
-- A interface deve solicitar confirmacao de senha.
-- O sistema deve impedir cadastro com CPF ja existente.
-- O sistema deve impedir cadastro com e-mail ja existente.
+- CPF, nome, e-mail e senha são obrigatórios.
+- A tela deve solicitar confirmação de e-mail.
+- A tela deve solicitar confirmação de senha.
+- O sistema deve bloquear CPF duplicado.
+- O sistema deve bloquear e-mail duplicado.
+- A senha deve ser armazenada como hash.
 
 ### RF02 - Login de cliente
 
-O sistema deve permitir que o cliente acesse sua conta usando e-mail e senha.
+O sistema deve permitir login com e-mail/CPF e senha.
 
-Criterios:
+Critérios:
 
-- O sistema deve validar as credenciais.
-- O sistema deve exibir mensagem quando o login falhar.
-- A tela deve permitir mostrar ou ocultar a senha digitada.
+- Credenciais válidas liberam acesso.
+- Credenciais inválidas exibem mensagem de erro.
+- A tela deve permitir mostrar ou ocultar a senha.
 
 ### RF03 - Perfil do cliente
 
-O sistema deve permitir que o cliente visualize e atualize seus dados pessoais.
+O sistema deve permitir consulta e atualização de dados pessoais.
 
-Criterios:
+Critérios:
 
-- O cliente deve conseguir consultar CPF, nome, e-mail e dados complementares.
-- O cliente deve conseguir atualizar informacoes permitidas pelo sistema.
+- O cliente deve visualizar CPF, nome, e-mail e dados complementares.
+- O cliente deve atualizar campos permitidos no perfil.
 
-### RF04 - Listagem de filmes
+### RF04 - Redefinição de senha pela API
 
-O sistema deve exibir os filmes disponiveis para compra.
+A API deve possuir endpoints para solicitação e confirmação de código de redefinição.
 
-Criterios:
+Critérios:
 
-- A tela inicial deve mostrar filmes em destaque.
-- A listagem deve exibir nome, imagem, genero, cidade, sala, data, horario e preco.
-- O cliente deve conseguir acessar a pagina de detalhes do filme.
+- O código deve expirar.
+- O código deve ter limite de tentativas inválidas.
+- Em produção, o envio por e-mail depende de configuração SMTP.
+- Em desenvolvimento, a API pode retornar código de apoio para teste.
 
-### RF05 - Detalhes do filme
+### RF05 - Listagem de filmes
 
-O sistema deve exibir uma pagina com informacoes completas do filme.
+O sistema deve exibir os filmes disponíveis.
 
-Criterios:
+Critérios:
 
-- A pagina deve mostrar sinopse, classificacao, duracao, sessao, sala, preco e imagem.
-- A pagina deve permitir iniciar o fluxo de compra.
+- A página inicial deve mostrar destaques.
+- O catálogo deve exibir nome, imagem, gênero, cidade, sala, data, horário e preço.
+- O cliente deve conseguir acessar detalhes do filme.
 
-### RF06 - Cadastro de filme
+### RF06 - Detalhes do filme
 
-O administrador deve conseguir cadastrar filmes pelo painel administrativo.
+O sistema deve mostrar informações completas do filme.
 
-Criterios:
+Critérios:
 
-- O cadastro deve possuir nome, diretor, sala, cidade, genero, capacidade, preco, data, horario, duracao, classificacao, sinopse e imagem.
-- A imagem deve poder ser selecionada do computador do administrador.
-- Cidade e genero devem ser escolhidos a partir de catalogos gerenciaveis.
+- A tela deve exibir sinopse, classificação, duração, sessão, sala, preço e imagem.
+- A tela deve permitir iniciar a compra.
 
-### RF07 - Edicao de filme
+### RF07 - Cadastro de filme
 
-O administrador deve conseguir editar filmes existentes.
+O administrador deve cadastrar filmes pelo painel administrativo.
 
-Criterios:
+Critérios:
 
-- A edicao deve abrir em janela modal.
-- O administrador deve conseguir alterar os principais dados do filme.
-- O administrador deve conseguir trocar a imagem pelo computador.
+- O cadastro deve conter nome, diretor, sala, cidade, gênero, capacidade, preço, data, horário, duração, classificação, sinopse e imagem.
+- A imagem deve poder ser escolhida do computador do administrador.
+- Cidade e gênero devem poder ser selecionados de catálogos.
 
-### RF08 - Exclusao de filme
+### RF08 - Edição de filme
 
-O administrador deve conseguir excluir filmes.
+O administrador deve editar filmes existentes.
 
-Criterios:
+Critérios:
 
-- O sistema deve tratar reservas relacionadas antes da exclusao.
-- O sistema nao deve quebrar o banco ao remover um filme com compras associadas.
+- A edição deve abrir em modal.
+- O administrador deve alterar dados principais.
+- O administrador deve poder trocar a imagem.
 
-### RF09 - Gerenciamento de generos
+### RF09 - Exclusão de filme
 
-O administrador deve conseguir gerenciar generos de filme.
+O administrador deve excluir filmes quando necessário.
 
-Criterios:
+Critérios:
 
-- O administrador deve conseguir cadastrar genero.
-- O administrador deve conseguir selecionar genero cadastrado.
-- O administrador deve conseguir editar genero escrito incorretamente.
-- O administrador deve conseguir excluir genero quando for permitido.
+- O sistema deve tratar reservas relacionadas para não quebrar integridade do banco.
+- Após exclusão, o filme não deve aparecer na listagem administrativa/pública.
 
-### RF10 - Gerenciamento de cidades
+### RF10 - Gerenciamento de gêneros
 
-O administrador deve conseguir gerenciar cidades.
+O administrador deve cadastrar, selecionar, editar e excluir gêneros.
 
-Criterios:
+Critérios:
 
-- O administrador deve conseguir cadastrar cidade.
-- O administrador deve conseguir selecionar cidade cadastrada.
-- O administrador deve conseguir editar cidade escrita incorretamente.
-- O administrador deve conseguir excluir cidade quando for permitido.
+- Gênero cadastrado fica disponível para seleção.
+- Gênero escrito errado pode ser editado.
+- Exclusão deve ser bloqueada quando o item estiver em uso.
 
-### RF11 - Cadastro e manutencao de cupons
+### RF11 - Gerenciamento de cidades
 
-O administrador deve conseguir cadastrar, editar e excluir cupons de desconto.
+O administrador deve cadastrar, selecionar, editar e excluir cidades.
 
-Criterios:
+Critérios:
 
-- O cupom deve possuir codigo, porcentagem de desconto e valor minimo.
-- O sistema deve validar o valor minimo antes de aplicar o desconto.
+- Cidade cadastrada fica disponível para seleção.
+- Cidade escrita errada pode ser editada.
+- Exclusão deve ser bloqueada quando o item estiver em uso.
 
-### RF12 - Carrinho de compra
+### RF12 - Gestão de cupons
 
-O cliente deve conseguir revisar os ingressos antes de finalizar.
+O administrador deve cadastrar, editar e excluir cupons.
 
-Criterios:
+Critérios:
 
-- O carrinho deve exibir filme, sessao, assentos, quantidade e total.
-- O cliente deve conseguir continuar comprando.
-- O cliente deve conseguir finalizar sem cupom.
-- O cliente deve conseguir finalizar com cupom valido.
+- Cupom deve ter código, porcentagem de desconto e valor mínimo.
+- Código duplicado deve ser bloqueado.
+- Cupom inválido deve exibir mensagem adequada.
 
-### RF13 - Escolha de assentos
+### RF13 - Prévia de cupom
 
-O cliente deve conseguir selecionar assentos para a sessao.
+O cliente deve conseguir aplicar cupom antes de finalizar a compra.
 
-Criterios:
+Critérios:
 
-- O sistema deve exibir assentos disponiveis.
-- O sistema deve bloquear assentos ja comprados.
-- O sistema deve salvar os assentos na reserva.
+- Cupom válido deve calcular desconto.
+- Cupom abaixo do valor mínimo não deve aplicar desconto.
+- Cupom inexistente deve retornar erro.
 
-### RF14 - Compra de ingresso
+### RF14 - Compra sem cupom
 
-O cliente deve conseguir comprar ingressos para um filme.
+O cliente deve poder comprar ingressos sem aplicar cupom.
 
-Criterios:
+Critérios:
 
-- O sistema deve registrar CPF do cliente, filme, quantidade, assentos, valor final, data da compra e forma de pagamento.
-- O sistema deve aceitar compra sem cupom.
-- O sistema deve aplicar desconto quando houver cupom valido.
-- O sistema deve registrar status de pagamento e status do ingresso.
+- Campo de cupom vazio não pode bloquear a finalização.
+- O valor final deve ser igual ao total original.
 
-### RF15 - Consulta de reservas
+### RF15 - Escolha de assentos
 
-O cliente deve conseguir consultar suas compras.
+O cliente deve selecionar assentos para a sessão.
 
-Criterios:
+Critérios:
 
-- A consulta deve retornar os ingressos relacionados ao CPF do cliente.
-- A resposta deve incluir o nome do filme.
-- A resposta deve incluir assentos e valor pago.
+- Assentos ocupados devem aparecer bloqueados.
+- O sistema deve impedir assentos duplicados no mesmo pedido.
+- Assentos selecionados devem ser salvos na reserva.
 
-### RF16 - Controle de limite por cliente
+### RF16 - Carrinho de compra
 
-O sistema deve limitar a quantidade de ingressos por cliente no mesmo filme.
+O cliente deve revisar os ingressos antes de finalizar.
 
-Criterios:
+Critérios:
 
-- O limite atual deve ser de ate 7 ingressos por CPF para o mesmo filme.
-- O sistema deve bloquear compras acima do limite.
+- O carrinho deve mostrar filme, sessão, assentos, quantidade e total.
+- Deve haver opção de continuar explorando.
+- Deve haver opção de finalizar compra.
 
-### RF17 - Controle de capacidade
+### RF17 - Reserva/compra de ingresso
+
+O sistema deve registrar a compra do cliente.
+
+Critérios:
+
+- A reserva deve conter CPF, filme, assentos, quantidade, preço unitário, total, data, forma de pagamento e status.
+- A compra deve retornar sucesso ou mensagem de erro clara.
+
+### RF18 - Consulta de reservas
+
+O cliente deve consultar suas compras.
+
+Critérios:
+
+- A consulta deve retornar reservas do CPF informado.
+- A resposta deve incluir nome do filme, assentos, valor e data.
+
+### RF19 - Limite por cliente
+
+O sistema deve limitar a compra por CPF e filme.
+
+Critérios:
+
+- O limite atual é de até 7 ingressos por CPF para o mesmo filme.
+- Compras acima do limite devem ser bloqueadas.
+
+### RF20 - Controle de capacidade
 
 O sistema deve impedir venda acima da capacidade da sala.
 
-Criterios:
+Critérios:
 
-- O sistema deve verificar a capacidade antes de confirmar a compra.
-- O sistema deve considerar ingressos ja vendidos para a sessao.
+- A API deve somar ingressos já vendidos.
+- A API deve comparar o total vendido com a capacidade do filme/sessão.
 
-### RF18 - Relatorio de vendas
+### RF21 - Relatório de vendas
 
-O administrador deve conseguir consultar relatorios de vendas.
+O administrador deve visualizar relatórios de venda.
 
-Criterios:
+Critérios:
 
-- O relatorio deve mostrar total vendido.
-- O relatorio deve mostrar ingressos vendidos.
-- O relatorio deve mostrar pagamentos por forma de pagamento.
-- O relatorio deve mostrar ultimas compras.
-- O relatorio deve mostrar filmes mais vendidos.
-- O relatorio deve exibir tabela com cliente, filme, sessao, compra, pagamento, valor, status, codigo e assentos.
+- Mostrar total vendido.
+- Mostrar ingressos vendidos.
+- Mostrar pagamentos por tipo.
+- Mostrar últimas compras.
+- Mostrar filmes mais vendidos.
+- Mostrar tabela com cliente, filme, sessão, data, pagamento, valor, status, código e assentos.
 
-### RF19 - Login administrativo
+### RF22 - Login administrativo
 
-O administrador deve conseguir acessar o painel administrativo.
+O administrador deve acessar o painel administrativo.
 
-Criterios:
+Critérios:
 
-- O login administrativo deve validar usuario e senha.
-- Em producao, as credenciais devem vir de variaveis de ambiente.
-- A tela deve permitir mostrar ou ocultar a senha digitada.
+- Login e senha devem ser validados.
+- Em produção, login, senha e token devem vir de variáveis de ambiente.
+- Rotas administrativas devem exigir token.
 
-### RF20 - Publicacao
+### RF23 - Deploy
 
-O sistema deve estar preparado para publicacao no Railway.
+O sistema deve estar preparado para Railway.
 
-Criterios:
+Critérios:
 
-- A API deve possuir Dockerfile.
-- O App deve possuir Dockerfile.
-- A API deve aceitar caminho de banco via variavel de ambiente.
-- A API deve usar volume persistente para o banco SQLite em producao.
-- O App deve aceitar a URL da API por variavel de ambiente.
+- API deve possuir Dockerfile.
+- App deve possuir Dockerfile.
+- API deve aceitar caminho do banco por variável de ambiente.
+- App deve aceitar URL da API por variável de ambiente.
+- Banco SQLite deve usar volume persistente em produção.
 
-## Requisitos nao funcionais
+## Requisitos Não Funcionais
 
 ### RNF01 - Usabilidade
 
-As telas devem ser claras, com mensagens de erro compreensiveis para o usuario.
+As mensagens devem ser claras e as telas devem orientar o usuário.
 
 ### RNF02 - Responsividade
 
-O sistema deve funcionar em telas de desktop e em telas menores.
+As telas devem funcionar em desktop e telas menores.
 
-### RNF03 - Seguranca
+### RNF03 - Segurança
 
-O sistema nao deve depender de credenciais sensiveis fixas no codigo em ambiente de producao.
+Credenciais sensíveis não podem ficar fixas no código em produção.
 
-### RNF04 - Persistencia
+### RNF04 - Persistência
 
-Os dados devem ser armazenados em SQLite e preservados em ambiente de publicacao usando volume persistente.
+Os dados devem ser armazenados em SQLite e preservados em produção com volume.
 
 ### RNF05 - Manutenibilidade
 
-O sistema deve manter separacao entre API, aplicacao web e testes.
+O projeto deve manter separação entre API, App e testes.
 
 ### RNF06 - Testabilidade
 
-As principais regras de negocio devem ter testes automatizados.
+Regras de negócio principais devem ter testes automatizados.
 
-## Regras de negocio
+### RNF07 - Observabilidade básica
 
-- Um CPF nao pode ser cadastrado mais de uma vez.
-- Um e-mail nao pode ser cadastrado mais de uma vez.
-- A confirmacao de e-mail deve ser igual ao e-mail digitado.
-- A confirmacao de senha deve ser igual a senha digitada.
-- A compra pode ser finalizada sem cupom.
-- Cupom invalido nao deve impedir a compra sem desconto.
-- Cupom valido deve aplicar desconto conforme porcentagem configurada.
-- Cupom deve respeitar valor minimo.
-- O cliente pode comprar ate 7 ingressos para o mesmo filme.
-- A sala nao pode vender acima da capacidade.
-- Assentos ja comprados nao podem ser vendidos novamente.
-- Filme excluido deve tratar reservas associadas sem quebrar o banco.
+Falhas de compra, cupom, capacidade e autenticação devem retornar mensagens rastreáveis durante testes.
 
-## Requisitos de dados
+## Regras de Negócio
 
-### Usuarios
+- CPF não pode ser duplicado.
+- E-mail não pode ser duplicado.
+- Confirmação de e-mail deve bater com o e-mail.
+- Confirmação de senha deve bater com a senha.
+- Senha deve ser salva com hash.
+- Compra pode ser feita sem cupom.
+- Cupom válido aplica porcentagem de desconto.
+- Cupom deve respeitar valor mínimo.
+- Cliente pode comprar até 7 ingressos por CPF para o mesmo filme.
+- Sala não pode vender acima da capacidade.
+- Assento ocupado não pode ser vendido novamente.
+- Assentos repetidos no mesmo pedido devem ser bloqueados.
+- Filme excluído deve tratar reservas associadas.
+- Rotas administrativas devem exigir token.
+- Em produção, credenciais administrativas devem vir do ambiente.
+
+## Dados Principais
+
+### Usuários
 
 - CPF
 - Nome
 - E-mail
-- Senha protegida por hash
-- Dados complementares de perfil
+- SenhaHash
+- Sobrenome
+- País
+- Documento
+- Telefone
+- Data de nascimento
+- Sexo
 
 ### Filmes
 
@@ -277,25 +312,25 @@ As principais regras de negocio devem ter testes automatizados.
 - Sala
 - Cidade
 - Diretor
-- Genero
+- Gênero
 - Capacidade
-- Data e horario da sessao
-- Preco
-- Duracao
-- Classificacao
+- Data e horário
+- Preço
+- Duração
+- Classificação
 - Sinopse
 - Imagem
 
 ### Reservas
 
 - Id
-- CPF do usuario
+- CPF do usuário
 - Id do filme
-- Cupom utilizado
+- Cupom
 - Assentos
 - Quantidade
-- Preco unitario
-- Valor final pago
+- Preço unitário
+- Valor final
 - Data da reserva
 - Forma de pagamento
 - Status do pagamento
@@ -303,18 +338,18 @@ As principais regras de negocio devem ter testes automatizados.
 
 ### Cupons
 
-- Codigo
+- Código
 - Porcentagem de desconto
-- Valor minimo
+- Valor mínimo
 
-## Criterios gerais de aceite
+## Critérios Gerais de Aceite
 
-- O projeto deve compilar sem erros.
-- A API deve responder nas rotas principais.
-- O App deve abrir corretamente em `http://localhost:5075`.
-- A API deve abrir corretamente em `http://localhost:5248`.
-- O cliente deve conseguir comprar ingresso sem cupom.
-- O cliente deve conseguir comprar ingresso com cupom valido.
-- O administrador deve conseguir cadastrar e editar filmes.
-- O administrador deve conseguir consultar relatorios de venda.
-- As informacoes do sistema devem estar alinhadas ao tema de cinema.
+- Projeto compila sem erros.
+- Testes automatizados passam.
+- API responde em `http://localhost:5248`.
+- App responde em `http://localhost:5075`.
+- Cliente consegue comprar com cupom.
+- Cliente consegue comprar sem cupom.
+- Administrador consegue gerenciar filmes, gêneros, cidades e cupons.
+- Administrador consegue consultar relatório de vendas.
+- Documentação está alinhada ao tema de cinema.

@@ -1,407 +1,351 @@
-# Historias de Usuario - CineTop
+# Histórias de Usuário - CineTop
 
-## Epico 1 - Gestao de Usuarios
+## Épico 1 - Usuários e Autenticação
 
-### Historia 1 - Cadastro de usuario
+### História 1 - Cadastro de cliente
 
-Como cliente, quero me cadastrar no sistema com CPF, nome, e-mail e senha, para poder comprar ingressos de cinema.
+Como cliente, quero criar uma conta com CPF, nome, e-mail e senha, para poder comprar ingressos de cinema.
 
-Criterios de aceitacao:
+Critérios de aceitação:
 
-- Dado que o cliente deseja criar uma conta, quando preencher CPF, nome, e-mail e senha, entao o sistema deve registrar o usuario.
-- Dado que o cliente informa confirmacao de e-mail, quando o e-mail for diferente, entao o sistema deve exibir mensagem de aviso.
-- Dado que o cliente informa confirmacao de senha, quando a senha for diferente, entao o sistema deve exibir mensagem de aviso.
-- Dado que o CPF ja existe, quando o cadastro for enviado, entao o sistema deve impedir o cadastro.
-- Dado que o e-mail ja existe, quando o cadastro for enviado, entao o sistema deve informar que ja existe uma conta com esses dados.
+- Dado que o cliente preenche dados válidos, quando enviar o cadastro, então o sistema deve salvar a conta.
+- Dado que o CPF já existe, quando tentar cadastrar, então o sistema deve bloquear.
+- Dado que o e-mail já existe, quando tentar cadastrar, então o sistema deve avisar que já há uma conta.
+- Dado que a confirmação de e-mail ou senha é diferente, quando o cliente tentar cadastrar, então a tela deve exibir mensagem.
 
-Tarefas tecnicas:
+Tarefas técnicas:
 
-- Criar endpoint de cadastro de usuario.
-- Validar CPF duplicado.
-- Validar e-mail duplicado.
-- Salvar senha protegida por hash.
-- Exibir mensagens amigaveis na tela.
+- Criar cadastro na API.
+- Validar CPF e e-mail duplicados.
+- Salvar senha com hash.
+- Validar confirmação no App.
 
-### Historia 2 - Login de cliente
+### História 2 - Login de cliente
 
-Como cliente, quero entrar no sistema com e-mail e senha, para acessar minhas compras e finalizar pedidos.
+Como cliente, quero entrar com e-mail/CPF e senha, para acessar minhas compras.
 
-Criterios de aceitacao:
+Critérios de aceitação:
 
-- Dado que o cliente possui cadastro, quando informar e-mail e senha corretos, entao o sistema deve permitir o acesso.
-- Dado que os dados estejam incorretos, quando tentar entrar, entao o sistema deve exibir mensagem de erro.
-- Dado que o cliente esta digitando a senha, quando clicar no botao de mostrar senha, entao a senha deve ficar visivel temporariamente.
+- Dado que as credenciais estão corretas, quando entrar, então o acesso deve ser liberado.
+- Dado que as credenciais estão incorretas, quando entrar, então uma mensagem deve ser exibida.
+- Dado que estou digitando a senha, quando clicar em mostrar senha, então a senha deve ficar visível.
 
-Tarefas tecnicas:
+Tarefas técnicas:
 
 - Criar endpoint de login.
-- Validar senha com hash.
-- Criar controle visual para mostrar e ocultar senha.
+- Validar hash da senha.
+- Implementar mostrar/ocultar senha.
 
-### Historia 3 - Perfil do usuario
+### História 3 - Perfil do cliente
 
-Como cliente, quero visualizar e atualizar meus dados pessoais, para manter meu cadastro correto.
+Como cliente, quero consultar e atualizar meus dados pessoais, para manter meu cadastro correto.
 
-Criterios de aceitacao:
+Critérios de aceitação:
 
-- Dado que o cliente esta logado, quando acessar o perfil, entao o sistema deve mostrar os dados da conta.
-- Dado que o cliente altera dados permitidos, quando salvar, entao o sistema deve atualizar o cadastro.
+- Dado que estou logado, quando acessar minha conta, então devo ver meus dados.
+- Dado que altero dados permitidos, quando salvar, então o sistema deve atualizar meu perfil.
 
-Tarefas tecnicas:
+Tarefas técnicas:
 
-- Criar endpoint de consulta de perfil.
-- Criar endpoint de atualizacao de perfil.
-- Exibir tela de perfil no App.
+- Criar consulta de perfil.
+- Criar atualização de perfil.
+- Exibir tela de conta.
 
-## Epico 2 - Gestao de Filmes
+### História 4 - Redefinição de senha pela API
 
-### Historia 4 - Cadastro de filme
+Como cliente, quero solicitar código de redefinição, para recuperar acesso quando esquecer a senha.
 
-Como administrador, quero cadastrar filmes com sessao, sala, preco e imagem, para disponibilizar ingressos para venda.
+Critérios de aceitação:
 
-Criterios de aceitacao:
+- Dado que a conta existe, quando solicitar redefinição, então a API deve gerar código temporário.
+- Dado que o código expirou, quando tentar usar, então o sistema deve bloquear.
+- Dado que há muitas tentativas inválidas, quando insistir, então o sistema deve pedir novo código.
 
-- Dado que o administrador deseja cadastrar um filme, quando preencher os dados obrigatorios, entao o sistema deve salvar o filme.
-- Dado que o administrador precisa adicionar capa, quando escolher imagem do computador, entao o sistema deve salvar a imagem no cadastro.
-- Dado que genero e cidade existem no catalogo, quando o administrador selecionar, entao o filme deve usar esses dados.
+Tarefas técnicas:
 
-Tarefas tecnicas:
+- Criar tabela de códigos.
+- Criar endpoints de solicitação e confirmação.
+- Preparar SMTP por variável de ambiente.
 
-- Criar endpoint de cadastro de filme.
-- Criar formulario administrativo.
-- Permitir upload de imagem local.
-- Integrar catalogos de genero e cidade.
+## Épico 2 - Filmes
 
-### Historia 5 - Listagem de filmes
+### História 5 - Listagem de filmes
 
-Como cliente, quero visualizar os filmes disponiveis, para escolher qual sessao assistir.
+Como cliente, quero visualizar filmes em cartaz, para escolher uma sessão.
 
-Criterios de aceitacao:
+Critérios de aceitação:
 
-- Dado que existem filmes cadastrados, quando o cliente acessar a pagina inicial ou catalogo, entao o sistema deve listar os filmes.
-- Dado que o cliente escolhe um filme, quando clicar no card, entao deve acessar os detalhes.
+- Dado que há filmes cadastrados, quando abrir o site, então os filmes devem aparecer.
+- Dado que clico em um filme, quando abrir detalhes, então devo ver informações completas.
 
-Tarefas tecnicas:
+Tarefas técnicas:
 
-- Criar endpoint de listagem de filmes.
-- Criar cards de filmes.
-- Criar pagina de detalhes.
+- Criar endpoints de listagem e detalhes.
+- Criar telas de home, catálogo e detalhes.
 
-### Historia 6 - Edicao de filme
+### História 6 - Cadastro de filme
 
-Como administrador, quero editar os dados de um filme em janela modal, para corrigir informacoes sem sair do painel.
+Como administrador, quero cadastrar filmes com sala, sessão, gênero, cidade, preço e imagem, para vender ingressos.
 
-Criterios de aceitacao:
+Critérios de aceitação:
 
-- Dado que o administrador clica em editar, quando o modal abrir, entao os dados atuais devem aparecer preenchidos.
-- Dado que o administrador salva alteracoes, quando os dados forem validos, entao o filme deve ser atualizado.
-- Dado que o administrador troca a imagem, quando salvar, entao a nova imagem deve aparecer no site.
+- Dado que preencho os campos obrigatórios, quando publicar, então o filme deve ser salvo.
+- Dado que escolho imagem do computador, quando salvar, então a imagem deve aparecer no site.
+- Dado que escolho gênero e cidade, quando salvar, então o filme deve usar os catálogos.
 
-Tarefas tecnicas:
+Tarefas técnicas:
 
-- Criar modal de edicao.
-- Criar endpoint de atualizacao.
-- Atualizar listagem apos salvar.
+- Criar formulário administrativo.
+- Criar upload de imagem.
+- Integrar gêneros e cidades.
 
-### Historia 7 - Exclusao de filme
+### História 7 - Edição de filme
 
-Como administrador, quero excluir filmes, para remover sessoes que nao devem mais aparecer.
+Como administrador, quero editar filmes em uma janela modal, para corrigir informações sem sair da página.
 
-Criterios de aceitacao:
+Critérios de aceitação:
 
-- Dado que o administrador confirma a exclusao, quando o filme nao deve mais ficar disponivel, entao o sistema deve remove-lo.
-- Dado que o filme possui reservas, quando excluir, entao o sistema deve tratar os registros relacionados sem erro de banco.
+- Dado que clico em editar, quando o modal abrir, então os dados atuais devem aparecer.
+- Dado que salvo alterações, quando os dados forem válidos, então o filme deve ser atualizado.
 
-Tarefas tecnicas:
+Tarefas técnicas:
 
-- Criar endpoint de exclusao.
-- Remover ou tratar reservas relacionadas antes da exclusao.
-- Atualizar painel apos excluir.
+- Criar modal de edição.
+- Criar endpoint de atualização.
+- Atualizar listagem após salvar.
 
-### Historia 8 - Gerenciamento de generos
+### História 8 - Exclusão de filme
 
-Como administrador, quero cadastrar, selecionar, editar e excluir generos de filme, para manter o catalogo organizado.
+Como administrador, quero excluir filmes, para remover sessões que não devem ser vendidas.
 
-Criterios de aceitacao:
+Critérios de aceitação:
 
-- Dado que o administrador precisa escolher um genero, quando abrir o modal, entao deve ver generos ja cadastrados.
-- Dado que um genero nao existe, quando cadastrar, entao ele deve ficar disponivel para selecao.
-- Dado que um genero foi escrito errado, quando editar, entao a lista deve ser atualizada.
-- Dado que um genero nao e mais usado, quando excluir, entao ele deve sair da lista.
+- Dado que confirmo a exclusão, quando o filme for removido, então ele deve sair da listagem.
+- Dado que existem reservas relacionadas, quando excluir, então o sistema deve tratar a relação sem erro de banco.
 
-Tarefas tecnicas:
+Tarefas técnicas:
 
-- Criar endpoints de generos.
+- Criar endpoint de exclusão.
+- Tratar reservas associadas.
+
+## Épico 3 - Catálogos Administrativos
+
+### História 9 - Gerenciar gêneros
+
+Como administrador, quero cadastrar, selecionar, editar e excluir gêneros, para manter o cadastro de filmes organizado.
+
+Critérios de aceitação:
+
+- Dado que um gênero não existe, quando cadastrar, então ele deve ficar disponível.
+- Dado que escrevi errado, quando editar, então a lista deve ser atualizada.
+- Dado que o gênero está em uso, quando excluir, então o sistema deve bloquear.
+
+Tarefas técnicas:
+
+- Criar CRUD de gêneros.
 - Criar modal de gerenciamento.
-- Bloquear exclusao quando necessario.
+- Validar uso antes de excluir.
 
-### Historia 9 - Gerenciamento de cidades
+### História 10 - Gerenciar cidades
 
-Como administrador, quero cadastrar, selecionar, editar e excluir cidades, para manter as sessoes organizadas por localidade.
+Como administrador, quero cadastrar, selecionar, editar e excluir cidades, para corrigir erros e organizar sessões.
 
-Criterios de aceitacao:
+Critérios de aceitação:
 
-- Dado que o administrador precisa escolher uma cidade, quando abrir o modal, entao deve ver cidades cadastradas.
-- Dado que uma cidade nao existe, quando cadastrar, entao ela deve ficar disponivel para selecao.
-- Dado que uma cidade foi escrita errada, quando editar, entao a lista deve ser atualizada.
-- Dado que uma cidade nao e mais usada, quando excluir, entao ela deve sair da lista.
+- Dado que uma cidade não existe, quando cadastrar, então ela deve ficar disponível.
+- Dado que escrevi errado, quando editar, então a lista deve ser atualizada.
+- Dado que a cidade está em uso, quando excluir, então o sistema deve bloquear.
 
-Tarefas tecnicas:
+Tarefas técnicas:
 
-- Criar endpoints de cidades.
+- Criar CRUD de cidades.
 - Criar modal de gerenciamento.
-- Bloquear exclusao quando necessario.
+- Validar uso antes de excluir.
 
-## Epico 3 - Gestao de Cupons
+## Épico 4 - Cupons
 
-### Historia 10 - Cadastro de cupom
+### História 11 - Cadastro e manutenção de cupons
 
-Como administrador, quero cadastrar cupons de desconto, para oferecer promocoes nos ingressos.
+Como administrador, quero cadastrar, editar e excluir cupons, para oferecer promoções.
 
-Criterios de aceitacao:
+Critérios de aceitação:
 
-- Dado que o administrador cria um cupom, quando informar codigo, percentual e valor minimo, entao o sistema deve salvar o cupom.
-- Dado que o cupom ja existe, quando tentar cadastrar novamente, entao o sistema deve bloquear duplicidade.
+- Dado que o cupom tem código, desconto e valor mínimo, quando salvar, então ele deve ser persistido.
+- Dado que o código já existe, quando cadastrar, então o sistema deve bloquear.
+- Dado que o cupom não deve mais ser usado, quando excluir, então ele deve sair da lista.
 
-Tarefas tecnicas:
+Tarefas técnicas:
 
-- Criar endpoint de cadastro de cupom.
-- Criar tela administrativa de cupons.
+- Criar CRUD de cupons.
+- Validar duplicidade.
+- Validar valores.
 
-### Historia 11 - Edicao e exclusao de cupom
+### História 12 - Aplicação opcional de cupom
 
-Como administrador, quero editar e excluir cupons, para corrigir ou encerrar promocoes.
+Como cliente, quero aplicar cupom quando tiver um código válido, mas também quero finalizar sem cupom.
 
-Criterios de aceitacao:
+Critérios de aceitação:
 
-- Dado que o administrador altera um cupom, quando salvar, entao os dados devem ser atualizados.
-- Dado que o administrador exclui um cupom, quando confirmar, entao o cupom nao deve mais ser aplicado.
+- Dado que não informei cupom, quando finalizar, então a compra deve seguir com valor normal.
+- Dado que o cupom é válido, quando aplicar, então o desconto deve aparecer.
+- Dado que o cupom é inválido, quando aplicar, então uma mensagem deve aparecer.
 
-Tarefas tecnicas:
+Tarefas técnicas:
 
-- Criar endpoint de edicao de cupom.
-- Criar endpoint de exclusao de cupom.
+- Criar preview de cupom.
+- Permitir checkout com cupom vazio.
+- Calcular desconto por porcentagem.
 
-### Historia 12 - Aplicacao de cupom
+## Épico 5 - Compra de Ingressos
 
-Como cliente, quero aplicar um cupom valido, para receber desconto na compra.
+### História 13 - Escolha de assentos
 
-Criterios de aceitacao:
+Como cliente, quero escolher assentos, para garantir meus lugares na sessão.
 
-- Dado que o cupom existe e atende ao valor minimo, quando aplicar, entao o desconto deve ser calculado.
-- Dado que o cupom e invalido, quando aplicar, entao o sistema deve exibir mensagem.
-- Dado que o cliente nao possui cupom, quando finalizar, entao a compra deve continuar sem desconto.
+Critérios de aceitação:
 
-Tarefas tecnicas:
+- Dado que o assento está livre, quando selecionar, então ele deve ir para o carrinho.
+- Dado que o assento já está ocupado, quando tentar selecionar, então ele deve ficar bloqueado.
 
-- Criar endpoint de preview de cupom.
-- Calcular desconto.
-- Permitir checkout sem cupom.
-
-## Epico 4 - Reserva e Compra de Ingressos
-
-### Historia 13 - Escolha de assentos
-
-Como cliente, quero escolher assentos, para reservar lugares especificos na sessao.
-
-Criterios de aceitacao:
-
-- Dado que o cliente acessa a compra, quando escolher assentos livres, entao eles devem ser adicionados ao carrinho.
-- Dado que um assento ja foi comprado, quando outro cliente tentar selecionar, entao o sistema deve bloquear.
-
-Tarefas tecnicas:
+Tarefas técnicas:
 
 - Consultar assentos ocupados.
+- Exibir disponibilidade.
 - Salvar assentos na reserva.
-- Atualizar visualmente assentos indisponiveis.
 
-### Historia 14 - Carrinho de compra
+### História 14 - Carrinho
 
-Como cliente, quero revisar meus ingressos antes de finalizar, para confirmar filme, sessao, assentos e valor.
+Como cliente, quero revisar a compra, para confirmar filme, assentos e valor antes de pagar.
 
-Criterios de aceitacao:
+Critérios de aceitação:
 
-- Dado que existem ingressos no carrinho, quando o cliente acessar o carrinho, entao deve visualizar resumo da compra.
-- Dado que o cliente deseja continuar navegando, quando clicar em continuar explorando, entao deve voltar ao catalogo.
-- Dado que o cliente deseja concluir, quando clicar em finalizar compra, entao a reserva deve ser registrada.
+- Dado que há itens no carrinho, quando abrir a página, então devo ver resumo da compra.
+- Dado que quero finalizar, quando clicar no botão, então o sistema deve registrar a reserva.
 
-Tarefas tecnicas:
+Tarefas técnicas:
 
-- Criar estado de carrinho.
-- Criar tela de revisao.
-- Integrar com endpoint de reserva.
+- Criar estado do carrinho.
+- Criar tela de carrinho.
+- Integrar com API de reservas.
 
-### Historia 15 - Compra de ingresso
+### História 15 - Finalização da compra
 
-Como cliente, quero comprar ingressos para um filme, para assistir a sessao escolhida.
+Como cliente, quero comprar ingressos para um filme, para assistir à sessão escolhida.
 
-Criterios de aceitacao:
+Critérios de aceitação:
 
-- Dado que o cliente informa CPF, filme, assentos e pagamento, quando finalizar, entao o sistema deve registrar a compra.
-- Dado que a compra usa cupom valido, quando finalizar, entao o valor final deve conter desconto.
-- Dado que a compra nao usa cupom, quando finalizar, entao o valor final deve ser o total original.
+- Dado que os dados são válidos, quando finalizar, então a reserva deve ser criada.
+- Dado que a sala está cheia, quando comprar, então o sistema deve bloquear.
+- Dado que o CPF ultrapassa 7 ingressos no filme, quando comprar, então o sistema deve bloquear.
 
-Tarefas tecnicas:
+Tarefas técnicas:
 
-- Criar endpoint de reservas.
-- Registrar quantidade, assentos, valor, pagamento e status.
-- Retornar mensagem de sucesso ou erro.
+- Validar capacidade.
+- Validar limite por CPF.
+- Validar assentos duplicados.
+- Persistir reserva.
 
-### Historia 16 - Consulta de reservas
+### História 16 - Consulta de reservas
 
-Como cliente, quero visualizar minhas compras, para acompanhar meus ingressos.
+Como cliente, quero consultar minhas reservas, para acompanhar meus ingressos comprados.
 
-Criterios de aceitacao:
+Critérios de aceitação:
 
-- Dado que o cliente possui reservas, quando consultar pelo CPF, entao o sistema deve retornar ingressos com nome do filme.
-- Dado que nao existem reservas, quando consultar, entao o sistema deve informar que nao ha compras.
+- Dado que tenho reservas, quando consultar, então devo ver filme, assentos, data e valor.
+- Dado que não tenho reservas, quando consultar, então a tela deve exibir estado vazio.
 
-Tarefas tecnicas:
+Tarefas técnicas:
 
-- Criar endpoint de consulta por CPF.
-- Usar relacionamento entre reservas e filmes.
-- Exibir tela de compras do usuario.
+- Criar endpoint por CPF.
+- Relacionar reservas com filmes.
+- Criar tela de reservas.
 
-## Epico 5 - Regras de Negocio
+## Épico 6 - Relatórios Administrativos
 
-### Historia 17 - Limite de ingressos por cliente
+### História 17 - Relatório de vendas
 
-Como sistema, quero limitar a compra por cliente, para evitar abuso.
+Como administrador, quero consultar vendas, para acompanhar o desempenho do cinema.
 
-Criterios de aceitacao:
+Critérios de aceitação:
 
-- Dado que um cliente ja comprou 7 ingressos para o mesmo filme, quando tentar comprar mais, entao o sistema deve bloquear a operacao.
-- Dado que a quantidade esta dentro do limite, quando finalizar a compra, entao o sistema deve permitir.
+- Dado que existem vendas, quando abrir relatório, então devo ver total vendido e ingressos vendidos.
+- Dado que há diferentes pagamentos, quando abrir relatório, então devo ver contagem por forma de pagamento.
 
-Tarefas tecnicas:
+Tarefas técnicas:
 
-- Validar quantidade por CPF e filme.
-- Considerar compras anteriores.
-- Retornar mensagem clara quando ultrapassar o limite.
-
-### Historia 18 - Controle de capacidade
-
-Como sistema, quero controlar a capacidade da sala, para nao vender mais ingressos que o permitido.
-
-Criterios de aceitacao:
-
-- Dado que a sala esta cheia, quando uma nova compra for realizada, entao o sistema deve impedir a venda.
-- Dado que ainda ha capacidade, quando a compra for feita, entao o sistema deve registrar a reserva.
-
-Tarefas tecnicas:
-
-- Somar ingressos ja vendidos.
-- Comparar com capacidade total.
-- Bloquear excedente.
-
-### Historia 19 - Controle de assentos
-
-Como sistema, quero impedir venda duplicada de assentos, para garantir que cada lugar seja vendido apenas uma vez.
-
-Criterios de aceitacao:
-
-- Dado que um assento ja foi vendido, quando outro cliente tentar comprar o mesmo assento, entao o sistema deve bloquear.
-- Dado que todos os assentos estao livres, quando o cliente selecionar, entao o sistema deve permitir.
-
-Tarefas tecnicas:
-
-- Consultar assentos ocupados por filme.
-- Validar duplicidade antes de salvar.
-- Armazenar assentos comprados.
-
-## Epico 6 - Relatorios Administrativos
-
-### Historia 20 - Relatorio de vendas
-
-Como administrador, quero visualizar um relatorio de vendas, para acompanhar o desempenho do cinema.
-
-Criterios de aceitacao:
-
-- Dado que existem compras, quando acessar o relatorio, entao o sistema deve mostrar total vendido e ingressos vendidos.
-- Dado que existem formas de pagamento diferentes, quando acessar o relatorio, entao o sistema deve mostrar pagamentos por tipo.
-- Dado que existem compras recentes, quando acessar o relatorio, entao o sistema deve listar ultimas compras.
-
-Tarefas tecnicas:
-
-- Criar endpoint administrativo de vendas.
+- Criar endpoint de vendas.
+- Criar tela `AdminVendas`.
 - Calcular indicadores.
-- Criar tela de relatorio.
 
-### Historia 21 - Filmes mais vendidos
+### História 18 - Últimas compras
 
-Como administrador, quero visualizar os filmes mais vendidos, para entender quais sessoes tiveram maior procura.
+Como administrador, quero ver últimas compras, para acompanhar pedidos recentes.
 
-Criterios de aceitacao:
+Critérios de aceitação:
 
-- Dado que existem vendas, quando acessar relatorios, entao o sistema deve mostrar ranking de filmes.
-- Dado que um filme possui mais ingressos vendidos, quando ordenar, entao ele deve aparecer acima dos demais.
+- Dado que há compras recentes, quando abrir relatório, então elas devem aparecer ordenadas.
 
-Tarefas tecnicas:
+Tarefas técnicas:
+
+- Consultar reservas recentes.
+- Exibir cliente, filme, pagamento, valor e status.
+
+### História 19 - Filmes mais vendidos
+
+Como administrador, quero ver filmes mais vendidos, para entender quais sessões têm maior procura.
+
+Critérios de aceitação:
+
+- Dado que há vendas, quando abrir relatório, então deve aparecer ranking de filmes.
+
+Tarefas técnicas:
 
 - Agrupar reservas por filme.
-- Somar ingressos vendidos.
-- Exibir ranking na tela.
+- Somar quantidades vendidas.
 
-### Historia 22 - Tabela de compras
+## Épico 7 - Segurança, Testes e Deploy
 
-Como administrador, quero ver uma tabela completa de compras, para consultar detalhes dos pedidos.
+### História 20 - Segurança administrativa
 
-Criterios de aceitacao:
+Como equipe do projeto, quero usar variáveis de ambiente para credenciais, para evitar segredos no código.
 
-- Dado que existem compras, quando acessar o relatorio, entao o sistema deve mostrar cliente, filme, sessao, compra, pagamento, valor, status, codigo e assentos.
-- Dado que nao existem compras, quando acessar o relatorio, entao o sistema deve mostrar estado vazio.
+Critérios de aceitação:
 
-Tarefas tecnicas:
+- Dado que o ambiente é produção, quando a API iniciar, então deve exigir credenciais configuradas.
+- Dado que uma rota administrativa é chamada sem token, quando processar, então deve negar acesso.
 
-- Montar consulta com dados de usuario, filme e reserva.
-- Criar tabela administrativa.
-- Formatar valores e datas.
+Tarefas técnicas:
 
-## Epico 7 - Seguranca, Testes e Publicacao
+- Ler `AdminAccess`.
+- Exigir `X-Admin-Token`.
+- Documentar variáveis.
 
-### Historia 23 - Credenciais administrativas seguras
+### História 21 - Testes automatizados
 
-Como administrador do sistema, quero configurar credenciais por variaveis de ambiente, para evitar dados sensiveis fixos em producao.
+Como equipe do projeto, quero testes automatizados, para validar regras importantes.
 
-Criterios de aceitacao:
+Critérios de aceitação:
 
-- Dado que o sistema esta em producao, quando iniciar, entao deve usar variaveis de ambiente para login, senha e token administrativo.
-- Dado que as variaveis nao estao configuradas, quando iniciar em producao, entao o sistema nao deve depender de senha fixa no codigo.
+- Dado que o comando de testes roda, quando as regras estão corretas, então todos os testes devem passar.
 
-Tarefas tecnicas:
+Tarefas técnicas:
 
-- Ler configuracoes de `AdminAccess`.
-- Remover fallbacks sensiveis de producao.
-- Documentar variaveis necessarias.
+- Criar testes em xUnit.
+- Testar regras principais.
+- Executar `dotnet test`.
 
-### Historia 24 - Testes automatizados
+### História 22 - Deploy no Railway
 
-Como equipe do projeto, quero ter testes automatizados, para validar regras importantes antes da entrega.
+Como equipe do projeto, quero publicar API e App no Railway, para apresentar online.
 
-Criterios de aceitacao:
+Critérios de aceitação:
 
-- Dado que os testes sao executados, quando o codigo estiver correto, entao todos devem passar.
-- Dado que uma regra de negocio falha, quando os testes executarem, entao a falha deve aparecer.
+- Dado que a API está publicada, quando o App chamar endpoints, então deve usar URL pública.
+- Dado que há banco em produção, quando reiniciar serviço, então dados devem persistir no volume.
 
-Tarefas tecnicas:
-
-- Criar testes de regras de negocio.
-- Rodar `dotnet test`.
-- Manter testes atualizados com as regras atuais.
-
-### Historia 25 - Publicacao no Railway
-
-Como equipe do projeto, quero publicar o CineTop no Railway, para apresentar o sistema online.
-
-Criterios de aceitacao:
-
-- Dado que a API esta publicada, quando o App chamar os endpoints, entao deve usar a URL publica configurada.
-- Dado que o banco esta em producao, quando o servico reiniciar, entao os dados devem persistir.
-- Dado que credenciais administrativas sao usadas, quando publicar, entao devem estar em variaveis de ambiente.
-
-Tarefas tecnicas:
+Tarefas técnicas:
 
 - Criar Dockerfile da API.
 - Criar Dockerfile do App.
-- Configurar volume persistente.
-- Configurar variaveis de ambiente.
+- Configurar volume `/data`.
+- Configurar variáveis de ambiente.
